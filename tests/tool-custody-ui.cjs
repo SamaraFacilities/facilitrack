@@ -2,7 +2,7 @@ const {chromium}=require('playwright');
 const fs=require('node:fs');const assert=require('node:assert/strict');
 (async()=>{
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});const page=await browser.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
-await page.setContent('<body class="app-simple"><div id="tab-herramientas"></div></body>');for(const m of fs.readFileSync('index.html','utf8').split('</head>')[0].matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi))await page.evaluate(css=>{const style=document.createElement('style');style.textContent=css;document.head.appendChild(style);},m[1].replace(/@import[^;]+;/g,''));await page.addStyleTag({path:'herramientas.css'});await page.addStyleTag({path:'app-simple.css'});
+await page.setContent('<body><div id="tab-herramientas"></div></body>');for(const m of fs.readFileSync('index.html','utf8').split('</head>')[0].matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi))await page.evaluate(css=>{const style=document.createElement('style');style.textContent=css;document.head.appendChild(style);},m[1].replace(/@import[^;]+;/g,''));await page.addStyleTag({path:'herramientas.css'});await page.addStyleTag({path:'samara-ui.css'});
 await page.evaluate(()=>{
  window.calls=[];window.fixture={access:'supervisor',types:[{id:'type-1',name:'Taladro inalámbrico'},{id:'type-2',name:'Lijadora'}],assets:[],carts:[],requests:[],lines:[],allocations:[],events:[]};
  window.db={rpc:async(name,args)=>{calls.push(args);return {data:args.action==='read'?fixture:{ok:true},error:null};}};

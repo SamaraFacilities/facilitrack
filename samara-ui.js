@@ -1,0 +1,188 @@
+/* Samara UI — navegación e Inicio. No cambia datos ni permisos: reutiliza los botones y funciones de la app. */
+(() => {
+'use strict';
+const $ = (s,p=document) => p.querySelector(s);
+const $$ = (s,p=document) => [...p.querySelectorAll(s)];
+const esc = v => String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICONS = {inicio:'ti-home',escaner:'ti-qrcode',ordenes:'ti-clipboard-list','cal-tecnico':'ti-calendar',bitacoras:'ti-notebook',inventario:'ti-package',equipos:'ti-settings-2',reportes:'ti-report-analytics','ot-libre':'ti-clipboard-plus',configuracion:'ti-adjustments'};
+const LABELS = {inicio:'Inicio',escaner:'Escanear',ordenes:'Órdenes','cal-tecnico':'Agenda',bitacoras:'Bitácoras',inventario:'Inventario',equipos:'Equipos',reportes:'Reportes','ot-libre':'Solicitar'};
+// Accesos de la barra inferior (celular y tablet vertical). Lo demás queda en "Más".
+const BOTTOM = {
+  tecnico:['inicio','ordenes','escaner','bitacoras'],
+  supervisor_zona:['inicio','cal-tecnico','escaner','bitacoras'],
+  supervisor:['inicio','ordenes','escaner','inventario'],
+  admin:['inicio','ordenes','escaner','inventario'],
+  gerencia:['inicio','ordenes','equipos','reportes'],
+  ingeniero:['inicio','ot-libre','ordenes','equipos'],
+  ehs:['inicio','ot-libre','ordenes','equipos']
+};
+const CLOSED = ['Completada','Cancelada'];
+let active = false, current = 'inicio', filter = 'abiertas';
+const role = () => window.curProf?.rol;
+
+/* ── Navegación ── */
+function items(){
+  const seen = new Set(['inicio']);
+  const list = [{key:'inicio',label:'Inicio',icon:ICONS.inicio}];
+  $$('#main-nav .nav-btn').forEach(b => {
+    const key = b.id.replace('nav-','');
+    if(seen.has(key) || b.style.display==='none') return;
+    seen.add(key);
+    const copy = b.cloneNode(true); copy.querySelector('.nav-badge')?.remove();
+    list.push({key,label:copy.textContent.trim(),icon:ICONS[key]||[...(b.querySelector('i')?.classList||[])].find(c=>c.startsWith('ti-'))});
+  });
+  // Accesos de la barra inferior que no tienen botón propio (p. ej. escáner para admin).
+  (BOTTOM[role()]||BOTTOM.admin).forEach(key => {
+    if(!seen.has(key)){ seen.add(key); list.splice(1,0,{key,label:LABELS[key],icon:ICONS[key]}); }
+  });
+  return list;
+}
+function itemHTML(it,short){
+  const urgent = it.key==='ordenes' ? (window.allOTs||[]).filter(o=>o.estado==='Urgente').length : 0;
+  return `<button type="button" class="sm-item ${current===it.key?'active':''}" data-go="${esc(it.key)}" ${current===it.key?'aria-current="page"':''}><i class="ti ${esc(it.icon)}" aria-hidden="true"></i><span>${esc(short&&LABELS[it.key]||it.label)}</span>${urgent?`<span class="sm-dot">${urgent}</span>`:''}</button>`;
+}
+function box(id,tag){
+  let el = document.getElementById(id);
+  if(!el){ el = document.createElement(tag); el.id = id; document.body.appendChild(el); }
+  return el;
+}
+function renderNav(){
+  const all = items();
+  const keys = BOTTOM[role()]||BOTTOM.admin;
+  const main = keys.map(k=>all.find(i=>i.key===k)).filter(Boolean);
+  const inMore = !keys.includes(current);
+  const side = box('sm-side','nav'), top = side.scrollTop;
+  side.setAttribute('aria-label','Secciones'); side.innerHTML = all.map(i=>itemHTML(i)).join(''); side.scrollTop = top;
+  box('sm-bottom','nav').innerHTML = main.map(i=>itemHTML(i,true)).join('') +
+    `<button type="button" class="sm-item ${inMore?'active':''}" data-go="more"><i class="ti ti-menu-2" aria-hidden="true"></i><span>Más</span></button>`;
+  const title = document.getElementById('sm-title');
+  if(title) title.textContent = all.find(i=>i.key===current)?.label || '';
+}
+function openMore(){
+  closeMore();
+  const keys = BOTTOM[role()]||BOTTOM.admin;
+  const el = box('sm-more','div'); el.className = 'sm-back';
+  el.innerHTML = `<div class="sm-sheet" role="dialog" aria-label="Más secciones"><header><span>Más secciones</span><button type="button" class="btn-sm" data-close>Cerrar</button></header>${items().filter(i=>!keys.includes(i.key)).map(i=>itemHTML(i)).join('')}</div>`;
+}
+function closeMore(){ document.getElementById('sm-more')?.remove(); }
+function go(key){
+  if(key==='more'){ openMore(); return; }
+  closeMore();
+  window._equipmentDeepLinkActive = false;
+  if(key!=='aguas-grises') window._agDeepLinkActive = false;
+  if(key==='inicio'){ showHome(); return; }
+  const original = document.getElementById('nav-'+key);
+  if(original) original.click();                       // conserva las acciones propias de cada rol
+  else { window.setTab(key); if(key==='escaner') window.startScanner(); }
+  window.scrollTo(0,0);
+}
+
+/* ── Inicio ── */
+function myOTs(){
+  const all = window.allOTs||[], me = window.curUser?.id, r = role();
+  if(r==='tecnico') return all.filter(o=>o.tecnico_id===me || !o.tecnico_id);
+  if(r==='ingeniero'||r==='ehs') return all.filter(o=>o.creado_por===me);
+  if(r==='supervisor_zona' && window.curProf.zona){
+    const ids = new Set((window.allEqs||[]).filter(e=>e.area===window.curProf.zona).map(e=>String(e.id)));
+    return all.filter(o=>ids.has(String(o.equipo_id)) || o.creado_por===me);
+  }
+  return all;
+}
+const day = v => v ? String(v).slice(0,10) : '';
+const today = () => new Date().toLocaleDateString('en-CA');
+const canStart = o => ['admin','supervisor'].includes(role()) || (role()==='tecnico' && (!o.tecnico_id||o.tecnico_id===window.curUser?.id));
+function renderHome(){
+  const home = document.getElementById('sm-home'); if(!home) return;
+  const mine = myOTs(), open = mine.filter(o=>!CLOSED.includes(o.estado)), now = today();
+  const groups = {
+    abiertas:{label:'Abiertas',list:open},
+    urgentes:{label:'Urgentes',list:open.filter(o=>o.estado==='Urgente'||o.prioridad==='Urgente')},
+    hoy:{label:'Para hoy',list:open.filter(o=>day(o.fecha_programada)===now)},
+    cerradas:{label:'Cerradas hoy',list:mine.filter(o=>o.estado==='Completada'&&o.fecha_cierre&&new Date(o.fecha_cierre).toLocaleDateString('en-CA')===now)}
+  };
+  const order = o => o.estado==='Urgente'||o.prioridad==='Urgente' ? 0 : o.estado==='En progreso' ? 1 : 2;
+  const list = [...groups[filter].list].sort((a,b)=>order(a)-order(b) || day(a.fecha_programada||a.fecha_creacion).localeCompare(day(b.fecha_programada||b.fecha_creacion)));
+  const shown = list.slice(0,30);
+  const requester = ['ingeniero','ehs'].includes(role());
+  const create = requester ? ['solicitud','ti-clipboard-plus','Nueva solicitud'] : ['admin','supervisor','supervisor_zona'].includes(role()) ? ['nueva','ti-plus','Nueva orden'] : null;
+  const date = new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
+  home.innerHTML = `<h1>Hola, ${esc((window.curProf?.nombre||'').split(' ')[0])}</h1><p class="sm-sub">${esc(date)}</p>
+  <div class="sm-actions">${requester?'':'<button type="button" class="primary" data-home="escanear"><i class="ti ti-qrcode"></i>Escanear equipo</button>'}${create?`<button type="button" class="${requester?'primary':''}" data-home="${create[0]}"><i class="ti ${create[1]}"></i>${create[2]}</button>`:''}</div>
+  <div class="sm-filters">${Object.entries(groups).map(([k,g])=>`<button type="button" data-filter="${k}" aria-pressed="${filter===k}" class="${filter===k?'active':''} ${k==='urgentes'&&g.list.length?'danger':''}"><b>${g.list.length}</b>${g.label}</button>`).join('')}</div>
+  <div class="sm-list">${shown.map(o=>`<button type="button" class="sm-ot" data-ot="${esc(o.id)}"><span class="sm-ot-main"><strong>${esc(o.equipo_nombre||'Sin equipo')}</strong><small>${esc(o.descripcion||'Sin descripción')}</small><small>#${esc(o.id)} · ${esc(o.tipo||'–')} · ${esc(o.tecnico_nombre||'Sin asignar')}</small></span>${window.badge(esc(o.estado))}<i class="ti ti-chevron-right" aria-hidden="true"></i></button>`).join('')||'<div class="sm-empty">No hay órdenes en esta vista.</div>'}</div>
+  ${list.length>shown.length?`<p class="sm-sub">Se muestran 30 de ${list.length}. Consulta el resto en Órdenes.</p>`:''}`;
+}
+function showHome(){
+  current = 'inicio';
+  $$('#app [id^="tab-"]:not([id^="tab-btn"])').forEach(el=>{ if(el.parentElement.classList.contains('main')){ el.classList.remove('panel-visible'); el.classList.add('panel-hidden'); } });
+  window.suspendScanner?.();
+  document.getElementById('sm-home').style.display = '';
+  renderHome(); renderNav(); window.scrollTo(0,0);
+}
+
+/* ── Tablas legibles en celular: cada celda toma el nombre de su columna ── */
+function labelTables(){
+  $$('#app .main table').forEach(t => {
+    const heads = $$('tr:first-child > th, thead tr:last-child > th',t).map(h=>h.textContent.trim());
+    if(heads.length<3) return;                          // calendarios y tablas pequeñas se quedan igual
+    if($$('tr:first-child > th',t).length===7 && /^(L|Lu|Lun|D|Do|Dom)$/i.test(heads[0])) return;
+    t.classList.add('sm-cards');
+    $$('tr',t).forEach(tr=>[...tr.children].forEach((td,i)=>{ if(td.tagName==='TD' && td.colSpan===1 && heads[i] && !td.dataset.label) td.dataset.label = heads[i]; }));
+  });
+}
+
+/* ── Arranque ── */
+function activate(){
+  active = true; document.body.classList.add('sm-on');
+  const main = $('#app .main');
+  if(!document.getElementById('sm-home')){
+    const home = document.createElement('div'); home.id = 'sm-home'; main.prepend(home);
+    const title = document.createElement('span'); title.id = 'sm-title'; $('#app .header-left').appendChild(title);
+  }
+  if(window._equipmentDeepLinkActive){ current='escaner'; $('#sm-home').style.display='none'; renderNav(); }
+  else if(window._agDeepLinkActive){ window.setTab('aguas-grises'); }
+  else { filter='abiertas'; showHome(); }
+  labelTables();
+  document.documentElement.classList.remove('fdy-booting');
+}
+function deactivate(){
+  active = false; current = 'inicio';
+  ['sm-side','sm-bottom','sm-more'].forEach(id=>document.getElementById(id)?.remove());
+  [...document.body.classList].filter(c=>c==='sm-on'||c.startsWith('role-')).forEach(c=>document.body.classList.remove(c));
+}
+const wrap = (name,after) => {
+  const original = window[name]; if(typeof original!=='function') return;
+  window[name] = function(...args){
+    const result = original.apply(this,args);
+    if(result?.then) return result.then(v=>{ after(...args); return v; });
+    after(...args); return result;
+  };
+};
+wrap('setTab', t => { if(!active) return; current = t; const home=document.getElementById('sm-home'); if(home) home.style.display='none'; renderNav(); });
+wrap('loadAll', () => { if(!active) return; renderNav(); if(current==='inicio') renderHome(); });
+wrap('doLogout', deactivate);
+setInterval(()=>{
+  const ready = window.curProf && $('#app').style.display!=='none' && $('#main-nav .nav-btn');
+  if(ready && !active) activate();
+},250);
+
+document.addEventListener('click', e => {
+  if(e.target.id==='sm-more' || e.target.closest('[data-close]')){ closeMore(); return; }
+  const nav = e.target.closest('[data-go]'); if(nav){ go(nav.dataset.go); return; }
+  const home = e.target.closest('#sm-home button'); if(!home) return;
+  const {filter:f,home:action,ot} = home.dataset;
+  if(f){ filter=f; renderHome(); }
+  else if(action==='escanear') go('escaner');
+  else if(action==='nueva') window.openNuevaOT();
+  else if(action==='solicitud') go('ot-libre');
+  else if(ot){
+    const order = (window.allOTs||[]).find(o=>String(o.id)===ot);
+    if(order && !CLOSED.includes(order.estado) && canStart(order)){
+      if(confirm(`¿Abrir la orden #${order.id} para trabajarla?`)) window.iniciarOTDesdeOrdenes(order.id);
+    } else go(document.getElementById('nav-ordenes') ? 'ordenes' : 'cal-tecnico');
+  }
+});
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeMore(); });
+let pending = 0;
+new MutationObserver(()=>{ if(!pending) pending=requestAnimationFrame(()=>{ pending=0; labelTables(); }); }).observe($('#app .main'),{childList:true,subtree:true});
+})();

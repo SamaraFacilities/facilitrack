@@ -2,10 +2,12 @@
 // SAMARA FACILITIES — Service Worker v5
 // ═══════════════════════════════════════════════════════════════
 
-const CACHE_NAME = 'samara-v8';
+const CACHE_NAME = 'samara-v9-redesign';
 const SUPA_URL   = 'https://knzelkthjzdtlghaizmr.supabase.co';
 const SUPA_KEY   = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtuemVsa3RoanpkdGxnaGFpem1yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg3NjY2NTQsImV4cCI6MjA5NDM0MjY1NH0.xL1cAwZ4kQ-u1bILLm-WMR-5j-PH_MJ8aVjBRCuhi6k';
-const PRECACHE   = ['/', '/index.html', '/icon-192.png', '/icon-512.png', '/herramientas.js', '/herramientas.css', '/app-simple.css'];
+const APP_ROOT = new URL('./', self.location.href);
+const appURL = path => new URL(path, APP_ROOT).href;
+const PRECACHE = ['', 'index.html', 'herramientas.js', 'herramientas.css', 'samara-ui.js', 'samara-ui.css'].map(appURL);
 
 // ── INSTALL ──────────────────────────────────────────────────
 self.addEventListener('install', e => {
@@ -41,7 +43,7 @@ self.addEventListener('fetch', e => {
 
   if (e.request.mode === 'navigate') {
     e.respondWith(
-      fetch(e.request).catch(() => caches.match('/index.html'))
+      fetch(e.request).catch(() => caches.match(appURL('index.html')))
     );
     return;
   }
