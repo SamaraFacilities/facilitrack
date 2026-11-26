@@ -17,11 +17,12 @@ window.renderHerramientas=async()=>{root().innerHTML='<div class="ht-shell">Carg
 function draw(){
 const admin=state.access==='facilities',viewer=state.access==='viewer';
 const active=state.requests.filter(r=>!['Devuelto','Cancelado'].includes(r.status));
-root().innerHTML=`<div class="ht-shell"><div class="ht-heading"><div><p class="ht-eyebrow">FACILITIES · RESGUARDO</p><h2>Herramientas de producción</h2><p>Solicita por tipo. Facilities prepara y entrega las unidades disponibles.</p></div>${btn('reload','Actualizar')}</div>
+root().innerHTML=`<div class="ht-shell"><div class="ht-heading"><div><h2>Herramientas</h2></div>${btn('reload','Actualizar')}</div>
 <div id="ht-message" role="alert" tabindex="-1"></div>
-<div class="ht-stats"><div><b>${active.length}</b> Vales abiertos</div><div><b>${active.filter(r=>r.status==='Entregado').length}</b> En uso</div><div><b>${active.filter(r=>r.status==='Entregado'&&r.due<date()).length}</b> Vencidos</div>${admin||viewer?`<div><b>${state.assets.filter(a=>a.status==='Disponible').length}</b> Disponibles</div>`:''}</div>
+${view==='requests'?`<div class="ht-stats"><div><b>${active.length}</b> Vales abiertos</div><div><b>${active.filter(r=>r.status==='Entregado').length}</b> En uso</div><div><b>${active.filter(r=>r.status==='Entregado'&&r.due<date()).length}</b> Vencidos</div>${admin||viewer?`<div><b>${state.assets.filter(a=>a.status==='Disponible').length}</b> Disponibles</div>`:''}</div>`:''}
 <div class="ht-toolbar">${btn('requests','Vales')}${!viewer?btn('new','Solicitar herramientas'):''}${admin||viewer?btn('inventory','Inventario y carritos'):''}</div>
 <div id="ht-content">${view==='new'&&!viewer?requestForm():view==='inventory'&&(admin||viewer)?inventory(admin):requests(admin)}</div></div>`;
+root().querySelectorAll('.ht-toolbar [data-action]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.action===view)));
 if(selected&&view==='requests')detail(selected);
 }
 function requestForm(){return `<h3>Nuevo vale</h3><p>Marca las herramientas que necesitas e indica cuántas de cada una.</p>${form('request',`<fieldset class="ht-wide ht-checklist"><legend>Checklist de herramientas</legend><p id="ht-selection-count" aria-live="polite">Ninguna herramienta seleccionada</p><div class="ht-check-grid">${state.types.map(t=>`<div class="ht-check-row"><label class="ht-check-label"><input type="checkbox" class="ht-tool-check" value="${esc(t.id)}"><span>${esc(t.name)}</span></label><label class="ht-check-quantity">Cantidad<input class="ht-tool-qty" type="number" min="1" max="100" value="1" required disabled aria-label="Cantidad de ${esc(t.name)}"></label></div>`).join('')||'<p>No hay tipos registrados. Solicita a Facilities agregarlos.</p>'}</div></fieldset>${input('area','Área / zona')}${input('needed','Fecha requerida','date')}${input('due','Devolución prevista','date')}${input('purpose','Trabajo a realizar')}`)}`;}

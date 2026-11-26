@@ -1,0 +1,58 @@
+/* Shared, scoped visual simplification. Status colors and module permissions are preserved. */
+body.app-simple{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#23372f;background:#f7f8f7}
+body.app-simple .card,body.app-simple .modal,body.app-simple.fdym .fdym-card{box-shadow:none!important;border-radius:8px!important}
+body.app-simple .card-title,body.app-simple h1,body.app-simple h2,body.app-simple h3{font-family:inherit;letter-spacing:normal}
+body.app-simple .btn-sm,body.app-simple .ht-button{border-radius:6px;box-shadow:none;min-height:40px}
+body.app-simple :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid #28513e;outline-offset:3px}
+body.app-simple .fdy-sitepicker,body.app-simple .fdy-stats{display:none}
+body.app-simple .fdy-side{background:#fff;border-right:1px solid #e1e6e2}
+body.app-simple .fdy-side .grp{letter-spacing:normal;text-transform:none;font-size:12px}
+body.app-simple .fdy-side .nv{border-radius:6px;margin:2px 8px;border-left:0}
+body.app-simple.fdym .fdym-top{box-shadow:none;border-bottom:1px solid #e1e6e2;background:white}
+body.app-simple.fdym .fdym-top .who .role{font-size:12px;text-transform:none;letter-spacing:normal}
+body.app-simple.fdym .fdym-greet{padding:20px 18px 10px}
+body.app-simple.fdym .fdym-greet .eyebrow{font-size:12px;text-transform:none;letter-spacing:normal;margin-bottom:6px}
+body.app-simple.fdym .fdym-greet h1{font-size:24px;font-family:inherit;line-height:1.25}
+body.app-simple.fdym .fdym-greet .simple-count{display:block;font-size:14px;font-weight:400;color:#58695f;margin-top:6px}
+body.app-simple.fdym .fdym-stats{gap:0;padding:8px 18px 16px}
+body.app-simple.fdym .fdym-stats .s{border:0;border-right:1px solid #dfe5df;border-radius:0;background:transparent;padding:6px 12px}
+body.app-simple.fdym .fdym-stats .s:first-child{padding-left:0}body.app-simple.fdym .fdym-stats .s:last-child{border-right:0}
+body.app-simple.fdym .fdym-stats .s .lab{letter-spacing:normal;text-transform:none;font-size:12px;margin-bottom:4px}
+body.app-simple.fdym .fdym-stats .s .val{font-size:20px;font-family:inherit}
+body.app-simple.fdym .fdym-cta{width:calc(100% - 36px);font:inherit;text-align:left;border:0;background:#28513e;box-shadow:none;border-radius:7px;padding:12px 16px;gap:10px;min-height:46px}
+body.app-simple.fdym .fdym-cta .tx .s{display:none}
+body.app-simple.fdym .fdym-cta .ic{width:24px;height:24px;background:transparent;border-radius:0}
+body.app-simple.fdym .fdym-cta .tx .h{font:600 15px system-ui,sans-serif}
+body.app-simple.fdym .fdym-chips{gap:6px;padding-bottom:12px}
+body.app-simple.fdym .fdym-chips .chip{padding:8px 12px;border-radius:6px;font-size:13px}
+body.app-simple.fdym .fdym-cards{gap:0;display:flex;flex-direction:column}
+body.app-simple.fdym .fdym-card{border:0;border-bottom:1px solid #dfe5df;border-left:0;border-radius:0!important;padding:15px 4px;background:transparent}
+body.app-simple.fdym .fdym-card .top{margin-bottom:7px}body.app-simple.fdym .fdym-card .title{font-family:inherit;font-size:15px;margin-bottom:6px}
+body.app-simple.fdym .fdym-card .meta{gap:10px;font-size:12px}body.app-simple.fdym .fdym-pill{border-radius:4px}
+body.app-simple.fdym .fdym-bottombar{box-shadow:none;border-radius:0}
+body.app-simple.fdym .fdym-bottombar .it{min-height:50px;font-size:11px}
+body.app-simple.fdym .fdym-bottombar .it.scan .fab{width:24px;height:24px;margin:0;background:transparent;color:inherit;box-shadow:none;border-radius:0}
+body.app-simple.fdym .fdym-bottombar .it.scan .fab i{font-size:22px}body.app-simple.fdym .fdym-bottombar .it.scan span{margin:0;color:inherit}
+body.app-simple.fdym .fdym-more-sheet{border-radius:10px 10px 0 0;box-shadow:none}
+body.app-simple.fdym .fdym-more-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+body.app-simple.fdym .fdym-more-item{min-height:52px;flex-direction:row;justify-content:flex-start;text-align:left;font:500 14px system-ui,sans-serif;border:0;border-bottom:1px solid #e1e6e2;border-radius:0;padding:10px 2px}
+body.app-simple #tab-herramientas .ht-shell{padding:18px}
+body.app-simple #tab-herramientas h2{font-size:24px;margin:0}
+body.app-simple #tab-herramientas .ht-heading{align-items:center;gap:12px}
+body.app-simple #tab-herramientas .ht-stats{display:flex;flex-wrap:wrap;gap:8px 20px;margin:16px 0;font-size:13px}
+body.app-simple #tab-herramientas .ht-stats>div{border:0;border-radius:0;background:transparent;padding:0}
+body.app-simple #tab-herramientas .ht-stats b{display:inline;font-size:16px;margin-right:4px}
+body.app-simple #tab-herramientas .ht-toolbar{border-bottom:1px solid #d7dfd9;gap:4px;margin:14px 0 20px;padding-bottom:8px}
+body.app-simple #tab-herramientas .ht-toolbar .ht-button{border:0;background:transparent;padding:8px 10px}
+body.app-simple #tab-herramientas .ht-toolbar .ht-button[aria-pressed=true]{background:#e8eee9;font-weight:600}
+body.app-simple #tab-herramientas .ht-form{padding:0;background:transparent;border-radius:0;gap:16px}
+body.app-simple #tab-herramientas .ht-check-grid{gap:0 20px}
+body.app-simple #tab-herramientas .ht-check-row{border:0;border-bottom:1px solid #d7dfd9;border-radius:0;padding:12px 6px;background:transparent}
+body.app-simple #tab-herramientas .ht-check-row.is-checked{background:#edf4ee}
+body.app-simple #tab-herramientas .ht-request{border:0;border-bottom:1px solid #d7dfd9;border-radius:0;margin:0;padding:14px 8px;background:transparent}
+body.app-simple #tab-herramientas .ht-request.ht-selected{background:#edf4ee}
+body.app-simple #tab-herramientas .ht-checklist legend{font-size:16px}
+body.app-simple #tab-herramientas input.ht-tool-check{min-height:22px!important;padding:0!important}
+@media(max-width:540px){body.app-simple.fdym .fdym-more-grid{grid-template-columns:1fr}body.app-simple #tab-herramientas .ht-shell{padding:16px}body.app-simple #tab-herramientas .ht-toolbar{flex-wrap:wrap}body.app-simple #tab-herramientas .ht-toolbar .ht-button{font-size:13px}}
+
+@media(min-width:769px){body.app-simple.fdym .fdym-cta{max-width:340px}}

@@ -968,8 +968,9 @@ body.fdym .eq-card-view{display:grid;grid-template-columns:repeat(auto-fit,minma
 </style>
 <link rel="stylesheet" href="aguas-grises.css">
 <link rel="stylesheet" href="herramientas.css">
+<link rel="stylesheet" href="app-simple.css">
 </head>
-<body>
+<body class="app-simple">
 
 <!-- LOGIN -->
 <div id="login-screen">
@@ -9838,7 +9839,7 @@ function _initFoundryMobile(){
     wrap.innerHTML = `
       <div class="fdym-greet">
         <div class="eyebrow">${fecha} · ${scopeLabel}</div>
-        <h1>Hola, ${nombre}<br/><span class="big">${stats.active}</span> ${stats.active===1?'orden activa':'órdenes activas'}</h1>
+        <h1>Inicio<span class="simple-count">${stats.active} ${stats.active===1?'orden activa':'órdenes activas'}</span></h1>
       </div>
       <div class="fdym-stats">
         <div class="s"><div class="lab">Paros</div><div class="val ${stats.paros>0?'red':''}">${stats.paros}</div></div>
@@ -9846,14 +9847,14 @@ function _initFoundryMobile(){
         <div class="s"><div class="lab">Cerradas hoy</div><div class="val grn">${stats.compHoy}</div></div>
       </div>
       ${canCreate ? `
-        <div class="fdym-cta" onclick="window.openNuevaOT&&openNuevaOT()">
+        <button type="button" class="fdym-cta" onclick="window.openNuevaOT&&openNuevaOT()">
           <div class="ic"><i class="ti ti-clipboard-plus"></i></div>
           <div class="tx">
             <div class="h">Crear orden de trabajo</div>
             <div class="s">Registra un paro, una falla o una tarea prioritaria</div>
           </div>
           <i class="ti ti-chevron-right"></i>
-        </div>
+        </button>
       ` : ''}
       <div class="fdym-chips">
         ${filters.map(f => `<button class="chip ${S.filter===f.k?'act':''}" data-filter="${f.k}">${f.l}<span class="n">${f.n}</span></button>`).join('')}
@@ -9973,7 +9974,7 @@ function _initFoundryMobile(){
     const used=new Set($$('.fdym-bottombar .it').map(x=>x.dataset.go).filter(x=>x&&x!=='more'));
     const buttons=$$('.nav .nav-btn').filter(b=>!used.has(b.id.replace('nav-','')));
     const wrap=document.createElement('div');wrap.id='fdym-more';wrap.className='fdym-more-backdrop';
-    wrap.innerHTML=`<div class="fdym-more-sheet"><div class="head"><strong>Más herramientas</strong><button class="iconbtn" data-close aria-label="Cerrar"><i class="ti ti-x"></i></button></div><div class="fdym-more-grid">${buttons.map(b=>{const id=b.id.replace('nav-','');const ic=b.querySelector('i')?.className||'ti ti-circle';const tx=b.textContent.trim().replace(/\s+\d+$/,'');return `<button class="fdym-more-item" data-target="${id}"><i class="${ic}"></i><span>${tx}</span></button>`}).join('')}</div></div>`;
+    wrap.innerHTML=`<div class="fdym-more-sheet"><div class="head"><strong>Secciones</strong><button class="iconbtn" data-close aria-label="Cerrar"><i class="ti ti-x"></i></button></div><div class="fdym-more-grid">${buttons.map(b=>{const id=b.id.replace('nav-','');const ic=b.querySelector('i')?.className||'ti ti-circle';const tx=b.textContent.trim().replace(/\s+\d+$/,'');return `<button class="fdym-more-item" data-target="${id}"><i class="${ic}"></i><span>${tx}</span></button>`}).join('')}</div></div>`;
     document.body.appendChild(wrap);
     wrap.addEventListener('click',e=>{if(e.target===wrap||e.target.closest('[data-close]')){wrap.remove();return;}const it=e.target.closest('[data-target]');if(it){wrap.remove();goTab(it.dataset.target);}});
   }
