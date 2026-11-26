@@ -3,7 +3,7 @@
 Acceso: menú **Herramientas** en escritorio; **Más → Herramientas** en móvil.
 
 1. Facilities registra tipos, unidades con código visible, marca/modelo/serie, y carritos físicos.
-2. El supervisor solicita tipo y cantidad, área, trabajo y fechas. No selecciona modelo ni unidad.
+2. El supervisor marca las herramientas en un checklist e indica la cantidad de cada tipo, área, trabajo y fechas. No selecciona modelo ni unidad.
 3. Facilities elige carrito y unidades disponibles. El sistema reserva cada unidad y evita asignaciones dobles.
 4. Al completar todas las cantidades se marca **Listo**. Se imprime el vale para firma y se registra receptor y referencia del acuse al entregar.
 5. Se recibe cada unidad por separado. Una herramienta dañada pasa a **Reparación**; una no devuelta sigue asignada y mantiene abierto el vale. Registrar la incidencia en Observaciones.
