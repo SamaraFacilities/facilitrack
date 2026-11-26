@@ -476,7 +476,7 @@
 
     const groups = {
       'Operación': ['escaner','dashboard','calendario','ordenes','checklist','ot-libre','cal-tecnico'],
-      'Activos':   ['equipos','tecnicos','inventario','compras'],
+      'Activos':   ['equipos','tecnicos','inventario','herramientas','compras'],
       'Analítica': ['downtime','reportes','analisis','configuracion'],
     };
     const tabIcons = {
@@ -484,7 +484,7 @@
       ordenes:'ti-clipboard-list', checklist:'ti-checklist', equipos:'ti-settings-2',
       tecnicos:'ti-users', downtime:'ti-activity', reportes:'ti-report-analytics',
       'cal-tecnico':'ti-calendar-event', 'ot-libre':'ti-clipboard-plus',
-      inventario:'ti-package', compras:'ti-shopping-cart', analisis:'ti-chart-dots',
+      herramientas:'ti-tool', inventario:'ti-package', compras:'ti-shopping-cart', analisis:'ti-chart-dots',
       configuracion:'ti-settings'
     };
 

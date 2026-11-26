@@ -967,6 +967,7 @@ body.fdym .eq-card-view{display:grid;grid-template-columns:repeat(auto-fit,minma
 }
 </style>
 <link rel="stylesheet" href="aguas-grises.css">
+<link rel="stylesheet" href="herramientas.css">
 </head>
 <body>
 
@@ -1574,6 +1575,7 @@ body.fdym .eq-card-view{display:grid;grid-template-columns:repeat(auto-fit,minma
 
 
     <!-- TAB: INVENTARIO -->
+    <div id="tab-herramientas" class="panel-hidden"></div>
     <div id="tab-inventario" class="panel-hidden">
       <div class="card" style="margin-bottom:14px;">
         <div class="card-header inv-toolbar">
@@ -2898,6 +2900,9 @@ async function bootApp(user){
     nav.innerHTML+=`<button class="nav-btn" id="nav-analisis" onclick="setTab('analisis')"><i class="ti ti-chart-dots"></i> Análisis</button>`;
     nav.innerHTML+=`<button class="nav-btn" id="nav-configuracion" onclick="setTab('configuracion')"><i class="ti ti-settings-2"></i> Configuración</button>`;
   }
+  if(['admin','supervisor','supervisor_zona','gerencia'].includes(curProf.rol)){
+    nav.innerHTML+=`<button class="nav-btn" id="nav-herramientas" onclick="setTab('herramientas')"><i class="ti ti-tool"></i> Herramientas</button>`;
+  }
   // Acceso transversal: Facilities → Bitácoras → Control de Aguas Grises
   nav.innerHTML+=`<button class="nav-btn" id="nav-aguas-grises" onclick="setTab('aguas-grises')"><i class="ti ti-droplet"></i> Aguas Grises</button>`;
 
@@ -3030,7 +3035,7 @@ async function forceLoadAll(){ return loadAll(); }
 // setupRT redefined below with notifications
 
 // ── NAVEGACIÓN ──
-const TABS=['escaner','dashboard','programar','proyectos','pendientes','ordenes','checklist','equipos','tecnicos','estatus','bitacoras','aguas-grises','reportes','cal-tecnico','inventario','compras','analisis','configuracion','ot-libre'];
+const TABS=['herramientas','escaner','dashboard','programar','proyectos','pendientes','ordenes','checklist','equipos','tecnicos','estatus','bitacoras','aguas-grises','reportes','cal-tecnico','inventario','compras','analisis','configuracion','ot-libre'];
 function setTab(t){
   TABS.forEach(x=>{
     const el=document.getElementById('tab-'+x);
@@ -3054,6 +3059,7 @@ function setTab(t){
   if(t==='aguas-grises'&&typeof renderAguasGrises==='function')renderAguasGrises();
   if(t==='reportes')renderReportes();
   if(t==='cal-tecnico')renderCalTecnico();
+  if(t==='herramientas')renderHerramientas();
   if(t==='inventario')renderInventario();
   if(t==='compras')renderCompras();
   if(t==='analisis')renderAnalisis();
@@ -8821,7 +8827,7 @@ function _initFoundryLayout(){
 
     const groups = {
       'Operación': ['escaner','dashboard','ordenes','checklist','ot-libre','cal-tecnico','bitacoras'],
-      'Activos':   ['equipos','tecnicos','inventario','compras'],
+      'Activos':   ['equipos','tecnicos','inventario','herramientas','compras'],
       'Analítica': ['estatus','reportes','analisis','configuracion'],
     };
     const tabIcons = {
@@ -8829,7 +8835,7 @@ function _initFoundryLayout(){
       ordenes:'ti-clipboard-list', checklist:'ti-checklist', equipos:'ti-settings-2',
       tecnicos:'ti-users', estatus:'ti-heartbeat', reportes:'ti-report-analytics',
       'cal-tecnico':'ti-calendar-event', 'ot-libre':'ti-clipboard-plus',
-      inventario:'ti-package', compras:'ti-shopping-cart', analisis:'ti-chart-dots',
+      herramientas:'ti-tool', inventario:'ti-package', compras:'ti-shopping-cart', analisis:'ti-chart-dots',
       configuracion:'ti-settings', bitacoras:'ti-notebook'
     };
 
@@ -13122,5 +13128,6 @@ function btInitRealtime(){
 
 </script>
 <script src="aguas-grises.js"></script>
+<script src="herramientas.js"></script>
 </body>
 </html>

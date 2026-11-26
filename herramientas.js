@@ -1,0 +1,89 @@
+/* Tool custody: supervisors request categories; Facilities assigns individual assets. */
+(() => {
+'use strict';
+let state, selected, busy=false, view='requests';
+const root=()=>document.getElementById('tab-herramientas');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const type=id=>state.types.find(t=>t.id===id)?.name||'Herramienta';
+const options=(rows,label='name')=>rows.map(x=>`<option value="${esc(x.id)}">${esc(x[label])}</option>`).join('');
+const btn=(action,label,id='')=>`<button type="button" class="ht-button" data-action="${action}" data-id="${esc(id)}">${label}</button>`;
+const input=(name,label,type='text',required=true)=>`<label>${label}<input name="${name}" type="${type}" ${required?'required':''} maxlength="300"></label>`;
+const date=()=>new Date().toLocaleDateString('en-CA');
+const form=(kind,body)=>`<form data-form="${kind}" class="ht-form">${body}<button class="ht-button ht-primary">${({request:'Enviar solicitud',prepare:'Preparar carrito',assign:'Asignar unidad',deliver:'Registrar entrega',note:'Guardar observación',asset:'Registrar unidad',cart:'Registrar carrito',type:'Agregar tipo',asset_status:'Guardar estado'})[kind]||'Guardar'}</button></form>`;
+function error(message){const el=root().querySelector('#ht-message');if(el){el.textContent=message;el.focus();}}
+async function rpc(action,payload={}){const {data,error}=await db.rpc('tool_custody',{action,payload});if(error)throw new Error(error.message);return data;}
+async function load(){state=await rpc('read');draw();}
+window.renderHerramientas=async()=>{root().innerHTML='<div class="ht-shell">Cargando herramientas…</div>';try{await load();}catch(e){root().innerHTML=`<div class="ht-shell"><h2>Herramientas</h2><p role="alert">${esc(e.message)}</p>${btn('reload','Reintentar')}</div>`;}};
+function draw(){
+const admin=state.access==='facilities',viewer=state.access==='viewer';
+const active=state.requests.filter(r=>!['Devuelto','Cancelado'].includes(r.status));
+root().innerHTML=`<div class="ht-shell"><div class="ht-heading"><div><p class="ht-eyebrow">FACILITIES · RESGUARDO</p><h2>Herramientas de producción</h2><p>Solicita por tipo. Facilities prepara y entrega las unidades disponibles.</p></div>${btn('reload','Actualizar')}</div>
+<div id="ht-message" role="alert" tabindex="-1"></div>
+<div class="ht-stats"><div><b>${active.length}</b> Vales abiertos</div><div><b>${active.filter(r=>r.status==='Entregado').length}</b> En uso</div><div><b>${active.filter(r=>r.status==='Entregado'&&r.due<date()).length}</b> Vencidos</div>${admin||viewer?`<div><b>${state.assets.filter(a=>a.status==='Disponible').length}</b> Disponibles</div>`:''}</div>
+<div class="ht-toolbar">${btn('requests','Vales')}${!viewer?btn('new','Solicitar herramientas'):''}${admin||viewer?btn('inventory','Inventario y carritos'):''}</div>
+<div id="ht-content">${view==='new'&&!viewer?requestForm():view==='inventory'&&(admin||viewer)?inventory(admin):requests(admin)}</div></div>`;
+if(selected&&view==='requests')detail(selected);
+}
+function requestForm(){return `<h3>Nuevo vale</h3><p>Selecciona el tipo y la cantidad. No necesitas conocer marca ni modelo.</p>${form('request',`${input('area','Área / zona')}${input('needed','Fecha requerida','date')}${input('due','Devolución prevista','date')}${input('purpose','Trabajo a realizar')}<div class="ht-wide" id="ht-lines">${lineForm()}</div><div class="ht-wide">${btn('add-line','+ Agregar otro tipo')}</div>`)}`;}
+function lineForm(){return `<div class="ht-line"><label>Tipo<select name="type_id" required><option value="">Seleccionar</option>${options(state.types)}</select></label><label>Cantidad<input name="qty" type="number" min="1" max="100" value="1" required></label>${btn('remove-line','Quitar')}</div>`;}
+function requests(admin){return `<div class="ht-columns"><div><h3>Vales ${admin?'del equipo':'registrados'}</h3>${state.requests.length?state.requests.map(r=>`<button class="ht-request ${selected===r.id?'ht-selected':''}" data-action="select" data-id="${r.id}"><strong>VH-${r.folio} · ${esc(r.area)}</strong><span>${esc(r.owner_name)} · ${esc(r.status)}</span><small>Requerido: ${esc(r.needed)} · Devolución: ${esc(r.due)}</small></button>`).join(''):'<p>Aún no hay vales. Comienza con una solicitud por tipo de herramienta.</p>'}</div><div id="ht-detail"><p>Selecciona un vale para consultar su contenido y seguimiento.</p></div></div>`;}
+function inventory(admin){return `<h3>Unidades en resguardo</h3><p>Cada unidad tiene un código único; registra baterías y cargadores por separado.</p><label>Buscar código, tipo, modelo o serie<input id="ht-search" type="search" placeholder="Buscar herramienta"></label><div class="ht-table-wrap"><table><thead><tr><th>Código</th><th>Tipo / modelo</th><th>Serie</th><th>Estado / ubicación</th><th></th></tr></thead><tbody>${state.assets.map(a=>`<tr data-search="${esc([a.code,type(a.type_id),a.brand,a.model,a.serial].join(' ').toLowerCase())}"><td>${esc(a.code)}</td><td>${esc(type(a.type_id))}<small>${esc(a.brand)} ${esc(a.model)}</small></td><td>${esc(a.serial)||'—'}</td><td>${esc(a.status)}<small>${esc(a.condition)} · ${esc(a.location)}</small></td><td>${admin&&!['Prestada','Reservada'].includes(a.status)?btn('edit-status','Cambiar estado',a.id):''}</td></tr>`).join('')}</tbody></table></div><div id="ht-status-form"></div>
+${admin?`<details><summary>Registrar herramienta</summary>${form('asset',`${input('code','Código único visible')}<label>Tipo<select name="type_id" required>${options(state.types)}</select></label>${input('brand','Marca','text',false)}${input('model','Modelo','text',false)}${input('serial','Número de serie','text',false)}`)}</details><details><summary>Agregar tipo de herramienta</summary>${form('type',input('name','Nombre del tipo'))}</details>`:''}
+<h3>Carritos</h3>${state.carts.map(c=>`<p><strong>${esc(c.code)}</strong> · ${esc(c.description)} · ${state.requests.some(r=>r.cart_id===c.id&&['En preparación','Listo','Entregado'].includes(r.status))?'Asignado':'Disponible'}</p>`).join('')||'<p>No hay carritos registrados.</p>'}${admin?`<details><summary>Registrar carrito</summary>${form('cart',`${input('code','Código del carrito')}${input('description','Descripción','text',false)}`)}</details>`:''}`;}
+function detail(id){
+const r=state.requests.find(r=>r.id===id);if(!r){selected=null;return;}
+const admin=state.access==='facilities';
+const allocations=state.allocations.filter(a=>a.request_id===id);
+const lines=state.lines.filter(l=>l.request_id===id);
+let controls='';
+if(admin&&['Solicitado','Pendiente por faltantes','En preparación'].includes(r.status)){
+ const carts=state.carts.filter(c=>!state.requests.some(x=>x.id!==id&&x.cart_id===c.id&&['En preparación','Listo','Entregado'].includes(x.status)));
+ controls+=form('prepare',`<label>Carrito<select name="cart_id" required><option value="">Seleccionar carrito</option>${options(carts,'code')}</select></label>`);
+ if(r.status==='En preparación'){
+ const available=state.assets.filter(a=>a.status==='Disponible'&&lines.some(l=>l.type_id===a.type_id&&allocations.filter(x=>x.active&&x.type_id===l.type_id).length<l.qty));
+ controls+=form('assign',`<label>Asignar unidad disponible<select name="asset_id" required><option value="">Seleccionar unidad</option>${available.map(a=>`<option value="${a.id}">${esc(a.code)} · ${esc(type(a.type_id))} · ${esc(a.brand)} ${esc(a.model)}</option>`).join('')}</select></label>`)+btn('ready','Marcar listo');
+ }
+ controls+=btn('shortage','Pendiente por faltantes');
+}
+if(admin&&r.status==='Listo')controls+=`<h4>Entrega y resguardo</h4>${form('deliver',`${input('receiver','Nombre de quien recibe')}${input('receipt','Referencia de acuse / vale firmado')}<p class="ht-wide">Registra el acuse obtenido al entregar físicamente el carrito.</p>`)}`;
+if(state.access!=='viewer'&&['Solicitado','En preparación','Listo','Pendiente por faltantes'].includes(r.status))controls+=btn('cancel','Cancelar vale');
+if(admin)controls+=form('note',input('note','Observación / faltante / daño'));
+root().querySelector('#ht-detail').innerHTML=`<h3>VH-${r.folio} · ${esc(r.status)}</h3>${btn('print','Imprimir vale')}<p>${esc(r.purpose)}</p><p><strong>Responsable:</strong> ${esc(r.owner_name)} · ${esc(r.area)}<br><strong>Carrito:</strong> ${esc(r.cart_code||state.carts.find(c=>c.id===r.cart_id)?.code||'Sin asignar')}</p>${r.receiver?`<p>Recibió: ${esc(r.receiver)} · Acuse: ${esc(r.receipt)}</p>`:''}<h4>Solicitado</h4>${lines.map(l=>`<p>${esc(type(l.type_id))}: <b>${l.qty}</b> · Asignadas: ${allocations.filter(a=>a.active&&a.type_id===l.type_id).length}</p>`).join('')}
+<h4>Unidades y devoluciones</h4>${allocations.filter(a=>a.active||a.returned_at).map(a=>`<div class="ht-unit"><b>${esc(a.code)}</b> · ${esc(a.brand)} ${esc(a.model)}<small>Serie: ${esc(a.serial)||'—'} · ${a.active?'Asignada':`Devuelta: ${esc(a.return_condition)}`}</small>${admin&&a.active&&r.status==='En preparación'?btn('unassign','Retirar',a.asset_id):''}${admin&&a.active&&r.status==='Entregado'?btn('return-ok','Recibir operativa',a.asset_id)+btn('return-damaged','Recibir dañada',a.asset_id):''}</div>`).join('')||'<p>Sin unidades asignadas.</p>'}
+${r.status==='Entregado'?'<p>Las unidades no devueltas mantienen abierto el vale y permanecen a cargo del responsable.</p>':''}<div class="ht-controls">${controls}</div><details><summary>Historial del vale</summary>${state.events.filter(e=>e.request_id===id).map(e=>`<p>${esc(new Date(e.created_at).toLocaleString('es-MX'))} · ${esc(({request:'Solicitud',prepare:'Preparación',assign:'Asignación',unassign:'Retiro',ready:'Listo',shortage:'Faltantes',deliver:'Entrega',return:'Devolución',cancel:'Cancelación',note:'Observación'})[e.action]||e.action)}${e.detail.note?` · ${esc(e.detail.note)}`:''}</p>`).join('')}</details>`;
+const cart=root().querySelector('[name=cart_id]');if(cart&&r.cart_id)cart.value=r.cart_id;
+}
+function printVale(){
+ const r=state.requests.find(x=>x.id===selected);if(!r)return;
+ const allocations=state.allocations.filter(x=>x.request_id===r.id&&(x.active||x.returned_at));
+ const w=window.open('','_blank','width=850,height=700');if(!w){error('Permite ventanas emergentes para imprimir el vale.');return;}
+ w.opener=null;
+ w.onload=()=>{w.focus();w.print();};
+ w.document.write(`<!doctype html><html lang="es"><head><title>Vale VH-${r.folio}</title><style>body{font:14px Arial;padding:30px;color:#222}table{width:100%;border-collapse:collapse}td,th{padding:10px;text-align:left;border:1px solid #ccc}h1{font-size:24px}.signature{margin-top:65px;display:flex;justify-content:space-between}@media print{button{display:none}}</style></head><body><h1>Samara Facilities · Vale VH-${r.folio}</h1><p>Estado: ${esc(r.status)}<br>Supervisor responsable: ${esc(r.owner_name)}<br>Área: ${esc(r.area)}<br>Carrito: ${esc(r.cart_code||state.carts.find(c=>c.id===r.cart_id)?.code||'Sin asignar')}<br>Fecha requerida: ${esc(r.needed)} · Devolución prevista: ${esc(r.due)}</p><p>Trabajo: ${esc(r.purpose)}</p><h2>Solicitud</h2><table><tr><th>Tipo</th><th>Cantidad</th></tr>${state.lines.filter(l=>l.request_id===r.id).map(l=>`<tr><td>${esc(type(l.type_id))}</td><td>${l.qty}</td></tr>`).join('')}</table><h2>Unidades asignadas</h2><table><tr><th>Código</th><th>Marca / modelo</th><th>Serie</th><th>Estado</th></tr>${allocations.map(x=>`<tr><td>${esc(x.code)}</td><td>${esc(x.brand)} ${esc(x.model)}</td><td>${esc(x.serial)}</td><td>${x.active?'Asignada':esc(x.return_condition)}</td></tr>`).join('')}</table><p>Recibió: ${esc(r.receiver||'________________')}<br>Referencia de acuse: ${esc(r.receipt||'________________')}</p><div class="signature"><span>Entrega Facilities: __________________</span><span>Recibe / firma: __________________</span></div><p>Verificar cantidades y condición al recibir y devolver las herramientas.</p></body></html>`);
+ w.document.close();
+}
+async function mutate(action,payload){if(busy)return;busy=true;root().setAttribute('aria-busy','true');root().querySelectorAll('button').forEach(b=>b.disabled=true);try{await rpc(action,payload);await load();}catch(e){error(e.message);}finally{busy=false;root().removeAttribute('aria-busy');root().querySelectorAll('button').forEach(b=>b.disabled=false);}}
+root().addEventListener('click',async e=>{
+ const b=e.target.closest('[data-action]');if(!b||busy)return;const a=b.dataset.action,id=b.dataset.id;
+ if(a==='print'){printVale();return;}
+ if(a==='reload'){await window.renderHerramientas();return;}
+ if(['requests','new','inventory'].includes(a)){view=a;draw();return;}
+ if(a==='select'){selected=id;draw();return;}
+ if(a==='add-line'){root().querySelector('#ht-lines').insertAdjacentHTML('beforeend',lineForm());return;}
+ if(a==='remove-line'){b.closest('.ht-line').remove();return;}
+ if(a==='edit-status'){const asset=state.assets.find(x=>x.id===id);root().querySelector('#ht-status-form').innerHTML=form('asset_status',`<input type="hidden" name="asset_id" value="${id}"><p>${esc(asset.code)}</p><label>Estado<select name="status"><option>Disponible</option><option>Reparación</option><option>Baja</option></select></label>${input('condition','Condición / motivo')}`);return;}
+ if(['cancel','ready','shortage','unassign','return-ok','return-damaged'].includes(a)){
+ if(['cancel','return-ok','return-damaged'].includes(a)&&!window.confirm(`¿Confirmar: ${b.textContent}?`))return;
+ await mutate(a.startsWith('return-')?'return':a,{request_id:selected,asset_id:id||undefined,condition:a==='return-ok'?'Operativa':a==='return-damaged'?'Dañada':undefined});
+ }
+});
+root().addEventListener('submit',async e=>{const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();const action=f.dataset.form;let payload=Object.fromEntries(new FormData(f));if(action==='request'){
+ payload.lines=[...f.querySelectorAll('.ht-line')].map(row=>({type_id:row.querySelector('[name=type_id]').value,qty:Number(row.querySelector('[name=qty]').value)}));delete payload.type_id;delete payload.qty;
+ if(!payload.lines.length){error('Agrega al menos un tipo de herramienta.');return;}
+ if(new Set(payload.lines.map(x=>x.type_id)).size!==payload.lines.length){error('Agrupa la cantidad de cada tipo en un solo renglón.');return;}
+ if(payload.due<payload.needed){error('La devolución debe ser posterior o igual a la fecha requerida.');return;}
+ }else if(['prepare','assign','deliver','note'].includes(action))payload.request_id=selected;
+ if(action==='request'){const previous=view;view='requests';await mutate(action,payload);if(root().querySelector('#ht-message')?.textContent)view=previous;}else await mutate(action,payload);
+});
+root().addEventListener('input',e=>{if(e.target.id==='ht-search'){const q=e.target.value.toLowerCase();root().querySelectorAll('[data-search]').forEach(row=>row.hidden=!row.dataset.search.includes(q));}});
+})();
