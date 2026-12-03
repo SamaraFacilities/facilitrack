@@ -17,7 +17,7 @@ const BOTTOM = {
   ehs:['inicio','ot-libre','ordenes','equipos']
 };
 const CLOSED = ['Completada','Cancelada'];
-let active = false, current = 'inicio', filter = 'abiertas';
+let active = false, current = 'inicio', filter = 'abiertas', sideMore = false;
 const role = () => window.curProf?.rol;
 
 /* ── Navegación ── */
@@ -52,7 +52,34 @@ function renderNav(){
   const main = keys.map(k=>all.find(i=>i.key===k)).filter(Boolean);
   const inMore = !keys.includes(current);
   const side = box('sm-side','nav'), top = side.scrollTop;
-  side.setAttribute('aria-label','Secciones'); side.innerHTML = all.map(i=>itemHTML(i)).join(''); side.scrollTop = top;
+  side.setAttribute('aria-label','Secciones');
+  // Menú por rol como en el diseño: pocas opciones a la vista y el resto en "Más opciones".
+  const SIDE = {
+    supervisor_zona:[['inicio'],['ordenes','Mis órdenes','cal-tecnico'],['herramientas','Mis vales']],
+    tecnico:[['inicio'],['ordenes','Mis órdenes'],['herramientas'],['bitacoras']],
+    admin:[['inicio'],['ordenes'],['cal-tecnico','Calendario','programar'],['equipos'],['tecnicos','Técnicos']],
+    supervisor:[['inicio'],['ordenes'],['cal-tecnico','Calendario','programar'],['equipos'],['tecnicos','Técnicos']]
+  };
+  const plan = SIDE[role()];
+  let principal, resto;
+  if(plan){
+    principal = []; const used = new Set();
+    plan.forEach(([k,label,alt]) => {
+      const it = all.find(i=>i.key===k) || (alt && all.find(i=>i.key===alt));
+      if(it && !used.has(it.key)){ used.add(it.key); principal.push(label ? {...it,label} : it); }
+    });
+    resto = all.filter(i=>!used.has(i.key));
+  } else {
+    const MAIN = ['inicio','escaner','ordenes','cal-tecnico','equipos','inventario','compras','bitacoras','reportes','ot-libre'];
+    principal = all.filter(i=>MAIN.includes(i.key)); resto = all.filter(i=>!MAIN.includes(i.key));
+  }
+  if(resto.some(i=>i.key===current)) sideMore = true;
+  side.innerHTML = `<div class="sm-brand"><img src="samara-logo.png" alt="Samara"><span>FACILITIES</span></div>` + principal.map(i=>itemHTML(i)).join('') + (resto.length ?
+    `<button type="button" class="sm-item sm-more-toggle" data-side-more aria-expanded="${sideMore}"><i class="ti ti-dots" aria-hidden="true"></i><span>Más opciones</span><i class="ti ti-chevron-${sideMore?'up':'down'} sm-chev" aria-hidden="true"></i></button>` +
+    (sideMore ? `<div class="sm-more-group">${resto.map(i=>itemHTML(i)).join('')}</div>` : '') : '');
+  const me = window.curProf, nom = me?.nombre||'';
+  side.insertAdjacentHTML('beforeend', `<div class="sm-user"><span class="sm-av">${esc(nom.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase())}</span><span>${esc(nom)}</span></div>`);
+  side.scrollTop = top;
   box('sm-bottom','nav').innerHTML = main.map(i=>itemHTML(i,true)).join('') +
     `<button type="button" class="sm-item ${inMore?'active':''}" data-go="more"><i class="ti ti-menu-2" aria-hidden="true"></i><span>Más</span></button>`;
   const title = document.getElementById('sm-title');
@@ -99,7 +126,7 @@ function cargaHTML(open){
   const max = rows[0][1];
   return `<section class="sm-carga"><h3>Carga por técnico</h3>${rows.map(([n,c])=>`<div><span>${esc(n)}</span><i><u style="width:${Math.round(c/max*100)}%"></u></i><b>${c}</b></div>`).join('')}</section>`;
 }
-function renderHome(){
+function renderHomeGenerica(){
   const home = document.getElementById('sm-home'); if(!home) return;
   const mine = myOTs(), open = mine.filter(o=>!CLOSED.includes(o.estado)), now = today();
   const r = role(), mando = ['admin','supervisor'].includes(r);
@@ -128,6 +155,68 @@ function renderHome(){
   <div class="sm-list">${shown.map(o=>`<button type="button" class="sm-ot" data-ot="${esc(o.id)}" style="--fdy-c:${window.otColor?window.otColor(o):'var(--line2)'}"><span class="sm-ot-main"><strong>${esc(o.equipo_nombre||'Sin equipo')}</strong><small>${esc(o.descripcion||'Sin descripción')}</small><small>#${esc(o.id)} · ${esc(o.tipo||'–')} · ${esc(o.tecnico_nombre||'Sin asignar')}</small>${window.barraAvanceOT?window.barraAvanceOT(o):''}</span>${window.badge(esc(o.estado))}<i class="ti ti-chevron-right" aria-hidden="true"></i></button>`).join('')||'<div class="sm-empty">No hay órdenes en esta vista.</div>'}</div>
   ${cargaHTML(open)}
   ${list.length>shown.length?`<p class="sm-sub">Se muestran 30 de ${list.length}. Consulta el resto en Órdenes.</p>`:''}`;
+}
+
+/* ── Inicio por rol (como el diseño) ── */
+let vales = null, valesAt = 0, valesCargando = false;
+async function cargarVales(){
+  if(valesCargando || (vales && Date.now()-valesAt<60000)) return;
+  valesCargando = true;
+  try{
+    const {data,error} = await (typeof db!=='undefined'?db:window.db).rpc('tool_custody',{action:'read',payload:{}});
+    if(!error && data) { vales = data.requests||[]; valesAt = Date.now(); }
+    else vales = vales||[];
+  }catch(e){ vales = vales||[]; }
+  valesCargando = false;
+  if(active && current==='inicio') renderHome();
+}
+const valesAbiertos = () => (vales||[]).filter(v=>!['Devuelto','Cancelado'].includes(v.status));
+const misVales = () => valesAbiertos().filter(v=>v.owner_id===window.curUser?.id);
+const tit = o => esc(o.descripcion||o.equipo_nombre||'Sin descripción');
+const ordRow = (o,btn) => `<div class="hm-row"><div><small>#${esc(o.id)} · ${o.estado==='Urgente'||o.prioridad==='Urgente'?'<b class="hm-urg">URGENTE</b>':esc(o.prioridad||o.tipo||'')}</small><strong>${esc(o.equipo_nombre||'Sin equipo')}</strong><span>${tit(o)}</span>${window.barraAvanceOT?window.barraAvanceOT(o):''}</div><div class="hm-end">${btn||window.badge(esc(o.estado))}</div></div>`;
+const valeRow = v => `<div class="hm-row"><div><small>VH-${esc(v.folio)}</small><strong>${esc(v.purpose||v.area||'Vale')}</strong></div><div class="hm-end">${window.badge(esc(v.status))}</div></div>`;
+const card = (t,link,go,body) => `<section class="hm-card"><header><h3>${t}</h3>${link?`<button type="button" data-hm-go="${go}">${link}</button>`:''}</header>${body}</section>`;
+const kpi = (l,n,cls='') => `<div class="hm-kpi ${cls}"><small>${l}</small><b>${n}</b></div>`;
+const vacio = t => `<p class="hm-empty">${t}</p>`;
+function renderHome(){
+  const r = role();
+  if(!['tecnico','supervisor_zona','admin','supervisor'].includes(r)) return renderHomeGenerica();
+  const home = document.getElementById('sm-home'); if(!home) return;
+  cargarVales();
+  const mine = myOTs(), open = mine.filter(o=>!CLOSED.includes(o.estado)), now = today();
+  const urg = o => o.estado==='Urgente'||o.prioridad==='Urgente';
+  const orden = (a,b)=>(urg(b)-urg(a)) || ((b.estado==='En progreso')-(a.estado==='En progreso'));
+  const venc = o => window.otVencida && window.otVencida(o);
+  const titulo = {tecnico:'Técnico de mantenimiento',supervisor_zona:'Supervisor de zona'+(window.curProf?.zona?' · '+window.curProf.zona:''),admin:'Supervisor de mantenimiento',supervisor:'Supervisor de mantenimiento'}[r];
+  const date = new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
+  const head = `<p class="hm-eyebrow">${esc(date)}</p><h1 class="hm-title">${esc(titulo)}</h1>`;
+  const loadingVales = vales===null;
+  let html = '';
+
+  if(r==='supervisor_zona'){
+    const lista = [...open].sort(orden), mv = misVales(), porConf = mv.filter(v=>v.status==='Listo'||v.status==='Enviado').length;
+    html = `${head}<div class="hm-actions"><button type="button" class="hm-big dark" data-hm-go="herramientas"><strong>Nuevo vale de herramienta</strong><span>Pide herramienta al cuarto de herramientas</span></button><button type="button" class="hm-big" data-hm-new="1"><strong>Reportar falla / Crear orden de trabajo</strong><span>Abre una orden para Mantenimiento</span></button></div>
+    <div class="hm-kpis">${kpi('Mis órdenes abiertas',open.length)}${kpi('Mis vales activos',loadingVales?'–':mv.length)}${kpi('Por confirmar recepción',loadingVales?'–':porConf)}</div>
+    <div class="hm-two">${card('Mis órdenes','Ver todas','ordenes',lista.slice(0,5).map(o=>ordRow(o)).join('')||vacio('Sin órdenes abiertas.'))}${card('Mis vales','Ver mis vales','herramientas',loadingVales?vacio('Cargando vales…'):(mv.slice(0,5).map(valeRow).join('')||vacio('Sin vales activos.')))}</div>`;
+  } else if(r==='tecnico'){
+    const lista = [...open].sort(orden), sig = lista.find(o=>canStart(o)) || lista[0], mv = misVales();
+    const asignadas = open.filter(o=>o.tecnico_id===window.curUser?.id).length, prog = open.filter(o=>o.estado==='En progreso').length, hoy = open.filter(o=>day(o.fecha_programada)===now).length;
+    html = `${head}${sig?`<section class="hm-next"><small>SIGUIENTE ORDEN</small><h2>${esc(sig.equipo_nombre||'Sin equipo')}</h2><p>${tit(sig)}</p><p class="hm-meta">#${esc(sig.id)} · ${esc(sig.tipo||'')} · Prioridad ${esc(sig.prioridad||'–')}</p>${window.barraAvanceOT?window.barraAvanceOT(sig):''}<div class="hm-next-act"><button type="button" class="hm-btn dark" data-ot-start="${esc(sig.id)}">Iniciar</button><button type="button" class="hm-btn" data-ot="${esc(sig.id)}">Ver detalle</button></div></section>`:''}
+    <div class="hm-kpis">${kpi('Asignadas a mí',asignadas)}${kpi('En progreso',prog)}${kpi('Para hoy',hoy)}</div>
+    <div class="hm-actions"><button type="button" class="hm-big dark" data-hm-go="bitacoras"><strong>Registrar bitácora</strong></button><button type="button" class="hm-big" data-hm-go="herramientas"><strong>Pedir herramienta (vale)</strong></button></div>
+    <div class="hm-two">${card('Mis órdenes','Ver todas','ordenes',lista.slice(0,5).map(o=>ordRow(o)).join('')||vacio('Sin órdenes asignadas.'))}${card('Herramienta a mi cargo','Ver vales','herramientas',loadingVales?vacio('Cargando vales…'):(mv.slice(0,5).map(valeRow).join('')||vacio('Sin herramienta a tu cargo.')))}</div>`;
+  } else {
+    const porAsignar = open.filter(o=>!o.tecnico_id).sort(orden), carga = {};
+    open.forEach(o=>{ if(o.tecnico_nombre) carga[o.tecnico_nombre]=(carga[o.tecnico_nombre]||0)+1; });
+    const filas = Object.entries(carga).sort((a,b)=>b[1]-a[1]).slice(0,8), max = filas[0]?.[1]||1;
+    const porRev = valesAbiertos().filter(v=>['Solicitado','Pendiente por faltantes'].includes(v.status));
+    html = `${head}<div class="hm-kpis four">${kpi('Abiertas',open.length)}${kpi('Urgentes',open.filter(urg).length,'red')}${kpi('Vencidas',open.filter(venc).length,'red')}${kpi('Sin asignar',porAsignar.length)}</div>
+    <div class="hm-actions"><button type="button" class="hm-big dark" data-hm-new="1"><strong>Crear orden de trabajo</strong></button><button type="button" class="hm-big" data-hm-go="cal-tecnico"><strong>Ver calendario</strong></button></div>
+    <div class="hm-two">${card('Por asignar','Ver todas','ordenes',porAsignar.slice(0,5).map(o=>ordRow(o,`<button type="button" class="hm-btn" data-ot="${esc(o.id)}">Asignar</button>`)).join('')||vacio('Todo está asignado.'))}
+    <div class="hm-col">${card('Carga por técnico','', '',filas.map(([n,c])=>`<div class="hm-carga"><span>${esc(n)}</span><i><u style="width:${Math.round(c/max*100)}%"></u></i><b>${c}</b></div>`).join('')||vacio('Sin órdenes asignadas.'))}
+    ${card('Vales por revisar','Ver vales','herramientas',loadingVales?vacio('Cargando vales…'):(porRev.slice(0,4).map(valeRow).join('')||vacio('Sin vales por revisar.')))}</div></div>`;
+  }
+  home.innerHTML = html;
 }
 function showHome(){
   current = 'inicio';
@@ -185,7 +274,15 @@ setInterval(()=>{
 
 document.addEventListener('click', e => {
   if(e.target.id==='sm-more' || e.target.closest('[data-close]')){ closeMore(); return; }
+  if(e.target.closest('[data-side-more]')){ sideMore = !sideMore; renderNav(); return; }
   const nav = e.target.closest('[data-go]'); if(nav){ go(nav.dataset.go); return; }
+  const hm = e.target.closest('#sm-home [data-hm-go],#sm-home [data-hm-new],#sm-home [data-ot-start]');
+  if(hm){
+    if(hm.dataset.hmGo) go(hm.dataset.hmGo);
+    else if(hm.dataset.hmNew) window.openNuevaOT();
+    else if(hm.dataset.otStart){ const o=(window.allOTs||[]).find(x=>String(x.id)===hm.dataset.otStart); if(o) window.iniciarOTDesdeOrdenes(o.id); }
+    return;
+  }
   const home = e.target.closest('#sm-home button'); if(!home) return;
   const {filter:f,home:action,ot} = home.dataset;
   if(f){ filter=f; renderHome(); }
