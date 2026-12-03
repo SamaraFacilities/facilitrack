@@ -78,7 +78,8 @@ function renderNav(){
     `<button type="button" class="sm-item sm-more-toggle" data-side-more aria-expanded="${sideMore}"><i class="ti ti-dots" aria-hidden="true"></i><span>Más opciones</span><i class="ti ti-chevron-${sideMore?'up':'down'} sm-chev" aria-hidden="true"></i></button>` +
     (sideMore ? `<div class="sm-more-group">${resto.map(i=>itemHTML(i)).join('')}</div>` : '') : '');
   const me = window.curProf, nom = me?.nombre||'';
-  side.insertAdjacentHTML('beforeend', `<div class="sm-user"><span class="sm-av">${esc(nom.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase())}</span><span>${esc(nom)}</span></div>`);
+  const hayNotif = document.getElementById('notif-badge')?.style.display && document.getElementById('notif-badge').style.display!=='none';
+  side.insertAdjacentHTML('beforeend', `<div class="sm-foot"><button type="button" class="sm-user" data-foot="account" aria-label="Cuenta"><span class="sm-av">${esc(nom.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase())}</span><span>${esc(nom)}</span></button><button type="button" class="sm-bell" data-foot="notif" aria-label="Notificaciones"><i class="ti ti-bell" aria-hidden="true"></i>${hayNotif?'<b class="sm-bell-dot"></b>':''}</button></div>`);
   side.scrollTop = top;
   box('sm-bottom','nav').innerHTML = main.map(i=>itemHTML(i,true)).join('') +
     `<button type="button" class="sm-item ${inMore?'active':''}" data-go="more"><i class="ti ti-menu-2" aria-hidden="true"></i><span>Más</span></button>`;
@@ -274,6 +275,8 @@ setInterval(()=>{
 
 document.addEventListener('click', e => {
   if(e.target.id==='sm-more' || e.target.closest('[data-close]')){ closeMore(); return; }
+  const ft = e.target.closest('[data-foot]');
+  if(ft){ if(ft.dataset.foot==='account') window.toggleAccountMenu?.(); else window.toggleNotifPanel?.(); return; }
   if(e.target.closest('[data-side-more]')){ sideMore = !sideMore; renderNav(); return; }
   const nav = e.target.closest('[data-go]'); if(nav){ go(nav.dataset.go); return; }
   const hm = e.target.closest('#sm-home [data-hm-go],#sm-home [data-hm-new],#sm-home [data-ot-start]');
