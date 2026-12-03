@@ -250,3 +250,18 @@ body.sm-on #tab-dashboard .action-buttons{display:flex;gap:10px}
 #sm-home .hm-end .badge,#sm-home .hm-end [class*="badge"]{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:10px;font:700 12px 'Manrope',sans-serif;border:0}
 #sm-home .hm-end .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 @media(max-width:640px){#sm-home .hm-headact{width:100%}#sm-home .hm-headact .hm-btn{flex:1}}
+
+/* ── Equipos: resumen, buscador y tarjetas en todos los tamaños ── */
+body.sm-on #eq-wrap .eq-table-view{display:none!important}
+body.sm-on #eq-wrap .eq-card-view{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:var(--gap)}
+.eqx-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap);margin-bottom:var(--gap)}
+.eqx-stats>div{background:#fff;border:1px solid var(--bd);border-radius:var(--rad);padding:16px 20px}
+.eqx-stats small{display:block;font:500 13px 'Manrope',sans-serif;color:#6b6b68}
+.eqx-stats b{display:block;font:800 30px 'Manrope',sans-serif;margin-top:6px;color:#141414}.eqx-stats b.red{color:#a52a1d}
+.eqx-tools{display:flex;gap:10px;margin-bottom:var(--gap);flex-wrap:wrap}
+.eqx-tools input,.eqx-tools select{height:44px;border:1px solid var(--bd);border-radius:10px;background:#fff;padding:0 14px;font:500 14px 'Manrope',sans-serif}
+.eqx-tools input{flex:1;min-width:200px}
+body.sm-on .eq-ipad-card{border-radius:var(--rad);padding:var(--padc);border-color:var(--bd)}
+body.sm-on .eq-ipad-code{background:#f1f1ef;color:#141414}
+@media(max-width:640px){.eqx-stats{grid-template-columns:1fr 1fr}}
+body.sm-on .eq-ipad-meta>div:last-child:nth-child(odd){grid-column:1/-1}
