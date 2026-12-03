@@ -21,11 +21,13 @@ function hecho(label,val){ return `<div class="fdy-fact"><small>${label}</small>
 
 function acciones(o){
   const rol = window.curProf?.rol, yo = window.curUser?.id;
-  const puede = o.estado!=='Completada' && (o.tecnico_id===yo || ['admin','supervisor'].includes(rol) || (rol==='tecnico' && !o.tecnico_id));
+  const abierta = !['Completada','Cancelada'].includes(o.estado);
+  const puede = abierta && (o.tecnico_id===yo || ['admin','supervisor'].includes(rol) || (rol==='tecnico' && !o.tecnico_id));
   const out = [];
   if(puede) out.push(`<button type="button" class="fdy-btn primary" data-fdy="iniciar"><i class="ti ti-player-play"></i> Iniciar orden</button>`);
   if(o.estado==='Completada') out.push(`<button type="button" class="fdy-btn" data-fdy="reporte"><i class="ti ti-clipboard-check"></i> Ver reporte</button>`);
-  if(o.estado!=='Completada' && typeof window.canDo==='function' && window.canDo('crear_ot')) out.push(`<button type="button" class="fdy-btn" data-fdy="estado"><i class="ti ti-edit"></i> Cambiar estado</button>`);
+  if(abierta && ['admin','supervisor'].includes(rol)) out.push(`<button type="button" class="fdy-btn" data-fdy="estado"><i class="ti ti-edit"></i> Cambiar estado</button>`);
+  if(abierta && ['admin','supervisor'].includes(rol)) out.push(`<button type="button" class="fdy-btn" data-fdy="cancelar"><i class="ti ti-ban"></i> Cancelar</button>`);
   return out.join('');
 }
 
@@ -55,6 +57,7 @@ window.fdyDetalleOT = function(id){
       ${hecho('Prioridad',esc(o.prioridad||'–'))}${hecho('Técnico',esc(o.tecnico_nombre||'Sin asignar'))}
       ${hecho('Programada',esc(fmtProg(o.fecha_programada)))}${hecho('Creada',esc(fmtFecha(o.fecha_creacion)))}
       ${o.estado==='Completada'?hecho('Cierre',esc(fmtFecha(o.fecha_cierre)))+hecho('Tiempo',esc(fmtTiempo(o.tiempo_minutos))):''}
+      ${o.estado==='Cancelada'?hecho('Motivo',esc(o.motivo_cancelacion||o.observaciones||'–')):''}
     </div></section>
     <section><h3>Descripción</h3><p class="fdy-desc">${esc(o.descripcion||'Sin descripción')}</p></section>
     <footer>${acciones(o)}</footer>
@@ -68,6 +71,7 @@ window.fdyDetalleOT = function(id){
     if(a==='iniciar') window.iniciarOTDesdeOrdenes(o.id);
     else if(a==='reporte') window.verReporteCL(o.id);
     else if(a==='estado') window.cambiarEst(o.id);
+    else if(a==='cancelar') window.cancelarOT(o.id);
   });
   document.body.appendChild(wrap);
   document.documentElement.classList.add('fdy-det-open');
