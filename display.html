@@ -172,15 +172,74 @@ td { padding: 14px 10px; font-size: 14px; vertical-align: middle; }
   animation: toastIn .3s ease;
 }
 @keyframes toastIn { from{transform:translateY(16px);opacity:0} to{transform:none;opacity:1} }
+
+.login-screen {
+  display: none; position: fixed; inset: 0; z-index: 200;
+  align-items: center; justify-content: center;
+  background: var(--bg);
+}
+.login-card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+  padding: 40px 36px; width: 100%; max-width: 360px;
+}
+.login-card h1 {
+  font-family: 'Inter Tight', sans-serif; font-weight: 800; font-size: 28px;
+  letter-spacing: -0.04em; text-align: center; margin-bottom: 4px;
+}
+.login-card .sub {
+  text-align: center; font-size: 11px; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--txt3); margin-bottom: 22px;
+}
+.login-card label {
+  display: block; font-size: 12px; color: var(--txt2); margin: 12px 0 6px;
+}
+.login-card input {
+  width: 100%; height: 42px; border: 1px solid var(--line); border-radius: 6px;
+  padding: 0 12px; font-size: 14px; font-family: inherit; background: #fff;
+}
+.login-card button {
+  width: 100%; height: 42px; border: none; border-radius: 6px;
+  margin-top: 14px; font-size: 13px; font-weight: 500; cursor: pointer;
+  font-family: inherit;
+}
+.login-card .btn-main { background: var(--txt); color: #fff; }
+.login-card .btn-google { background: #fff; color: #111; border: 1px solid #ccc; margin-top: 8px; }
+.login-card button:disabled { opacity: .45; cursor: not-allowed; }
+.login-err { display: none; margin-top: 14px; padding: 10px 12px; border-radius: 6px;
+  background: rgba(192,53,42,.09); color: var(--red); font-size: 12px; }
+.login-err.show { display: block; }
+.btn-out {
+  background: none; border: none; cursor: pointer; font-size: 12px;
+  color: var(--txt3); font-family: inherit;
+}
+.btn-out:hover { color: var(--txt); }
+#who { font-size: 12px; color: var(--txt3); }
 </style>
 </head>
 <body>
 
+<div id="login-screen" class="login-screen">
+  <div class="login-card">
+    <h1>Samara</h1>
+    <div class="sub">Tablero</div>
+    <label>Correo o usuario</label>
+    <input id="l-user" type="text" placeholder="correo o usuario" autocomplete="username">
+    <label>Contraseña</label>
+    <input id="l-pass" type="password" placeholder="••••••••" autocomplete="current-password">
+    <button type="button" class="btn-main" id="btn-login">Iniciar sesión</button>
+    <button type="button" class="btn-google" id="btn-google">Continuar con Google</button>
+    <div class="login-err" id="login-err"></div>
+  </div>
+</div>
+
+<div id="board" style="display:none;height:100%;">
 <div class="hdr">
   <div class="hdr-brand">Samara</div>
   <div class="hdr-right">
     <div class="live"><div class="dot"></div><span id="rt-lbl">Conectando...</span></div>
     <div class="clock" id="clk">--:--</div>
+    <span id="who"></span>
+    <button type="button" class="btn-out" id="btn-out">Cerrar sesión</button>
   </div>
 </div>
 
@@ -238,15 +297,101 @@ td { padding: 14px 10px; font-size: 14px; vertical-align: middle; }
   </div>
 </div>
 
+</div><!-- /board -->
+
 <div id="toast" style="display:none;"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPA_URL = 'https://knzelkthjzdtlghaizmr.supabase.co';
 const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtuemVsa3RoanpkdGxnaGFpem1yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg3NjY2NTQsImV4cCI6MjA5NDM0MjY1NH0.xL1cAwZ4kQ-u1bILLm-WMR-5j-PH_MJ8aVjBRCuhi6k';
-const db = supabase.createClient(SUPA_URL, SUPA_KEY);
+const db = supabase.createClient(SUPA_URL, SUPA_KEY, {
+  auth: { persistSession: true, detectSessionInUrl: true, autoRefreshToken: true }
+});
 
 let allOTs = [], allEqs = [], knownIds = new Set(), newIds = new Set();
+let started = false;
+
+function showErr(msg){
+  const el = document.getElementById('login-err');
+  el.textContent = msg;
+  el.classList.toggle('show', !!msg);
+}
+function showLogin(msg){
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('board').style.display = 'none';
+  showErr(msg || '');
+}
+function showBoard(){
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('board').style.display = 'block';
+  showErr('');
+}
+
+async function afterLogin(){
+  const {data:{user}} = await db.auth.getUser();
+  if(!user){ showLogin(); return; }
+  const {data:prof, error} = await db.from('profiles').select('nombre,rol,activo').eq('id', user.id).maybeSingle();
+  if(error || !prof){
+    await db.auth.signOut();
+    showLogin('No se encontró tu perfil. Un administrador tiene que darte de alta.');
+    return;
+  }
+  if(prof.activo === false){
+    await db.auth.signOut();
+    showLogin('Tu cuenta está pendiente de aprobación.');
+    return;
+  }
+  document.getElementById('who').textContent = (prof.nombre||'').split(' ')[0];
+  showBoard();
+  if(!started){
+    started = true;
+    initRT();
+    setInterval(()=>{ if(started) load(); }, 30000);
+  }
+  await load();
+}
+
+async function doLogin(){
+  const input = document.getElementById('l-user').value.trim().toLowerCase();
+  const pass = document.getElementById('l-pass').value;
+  const btn = document.getElementById('btn-login');
+  if(!input || !pass){ showErr('Completa usuario y contraseña.'); return; }
+  btn.disabled = true;
+  const email = input.includes('@') ? input : input + '@intsamara.com';
+  const {error} = await db.auth.signInWithPassword({email, password: pass});
+  btn.disabled = false;
+  if(error){
+    showErr(input.includes('@') ? 'Correo o contraseña incorrectos.' : 'No se pudo entrar con ese usuario. Prueba tu correo o Google.');
+    return;
+  }
+  await afterLogin();
+}
+
+async function doGoogle(){
+  const btn = document.getElementById('btn-google');
+  btn.disabled = true;
+  const {error} = await db.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } }
+  });
+  if(error){
+    showErr('No se pudo abrir Google: ' + error.message);
+    btn.disabled = false;
+  }
+}
+
+async function doLogout(){
+  started = false;
+  allOTs = []; allEqs = []; knownIds = new Set(); newIds = new Set();
+  await db.auth.signOut();
+  showLogin();
+}
+
+document.getElementById('btn-login').addEventListener('click', doLogin);
+document.getElementById('btn-google').addEventListener('click', doGoogle);
+document.getElementById('btn-out').addEventListener('click', doLogout);
+document.getElementById('l-pass').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
 
 /* ── CLOCK ── */
 function tickClock(){
@@ -285,7 +430,7 @@ function badge(txt){
   const map = {
     'Urgente':'badge-red','Bloqueada':'badge-red',
     'En progreso':'badge-amber','Por aprobar':'badge-amber',
-    'Pendiente':'badge-gray','Completada':'badge-green',
+    'Pendiente':'badge-gray','Completada':'badge-green','Cancelada':'badge-gray',
     'Preventivo':'badge-blue','Predictivo':'badge-blue',
     'Correctivo':'badge-red','Inspección':'badge-blue',
   };
@@ -300,7 +445,7 @@ function initials(n){
 /* ── RENDER ── */
 function render(){
   const hoy = new Date(); hoy.setHours(0,0,0,0);
-  const active   = allOTs.filter(o => o.estado !== 'Completada');
+  const active   = allOTs.filter(o => o.estado !== 'Completada' && o.estado !== 'Cancelada');
   const urg      = active.filter(o => o.prioridad === 'Urgente').length;
   const prog     = active.filter(o => o.estado === 'En progreso').length;
   const compHoy  = allOTs.filter(o => {
@@ -338,7 +483,7 @@ function render(){
 function renderTable(){
   // Sort: urgente/bloqueada first, then by id desc
   const sorted = [...allOTs].sort((a,b) => {
-    const po = {Urgente:0, Bloqueada:0,'En progreso':1,'Por aprobar':2,Pendiente:3,Completada:4};
+    const po = {Urgente:0, Bloqueada:0,'En progreso':1,'Por aprobar':2,Pendiente:3,Completada:4,Cancelada:5};
     const pa = po[a.estado]??3, pb = po[b.estado]??3;
     if(pa !== pb) return pa - pb;
     return b.id - a.id;
@@ -390,9 +535,10 @@ function initRT(){
     });
 }
 
-load();
-initRT();
-setInterval(load, 30000); // fallback every 30s
+db.auth.getSession().then(({data:{session}})=>{
+  if(session) afterLogin();
+  else showLogin();
+});
 </script>
 </body>
 </html>

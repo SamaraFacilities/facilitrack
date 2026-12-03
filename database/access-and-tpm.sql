@@ -1,9 +1,7 @@
--- Samara Facilities: acceso en el servidor, estado Cancelada y TPM.
--- Ejecutar UNA vez en el SQL Editor de Supabase (rol de servicio). No va en el cliente.
--- Reemplaza las políticas de las tablas de abajo. Las cuentas con profiles.activo = false
--- dejan de leer y escribir. El rol se lee de profiles, no de la interfaz.
--- Después de aplicarlo, display.html (anon, sin sesión) deja de ver órdenes hasta que
--- se use una sesión activa. La clave service_role sigue pudiendo operar desde el editor.
+-- Acceso en el servidor, estado Cancelada y actividades de PM.
+-- Corre en el SQL Editor. Si se corre otra vez, no debería romper nada.
+-- Las cuentas con activo = false no leen ni escriben. El rol sale de profiles.
+-- El tablero pide sesión. Las cuentas nuevas de Google quedan inactivas hasta que las apruebes.
 
 create or replace function public.profile_row(uid uuid)
 returns public.profiles
