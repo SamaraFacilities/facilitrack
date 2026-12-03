@@ -48,7 +48,13 @@ begin
   if coalesce(jsonb_array_length(payload->'lines'),0) not between 1 and 100 then raise exception 'Agrega herramientas al vale'; end if;
   insert into tool_store.requests(owner_id,area,needed,due,purpose) values(uid,trim(payload->>'area'),(payload->>'needed')::date,(payload->>'due')::date,trim(payload->>'purpose')) returning id into rid;
   for item in select value from jsonb_array_elements(payload->'lines') loop
-   insert into tool_store.lines(request_id,type_id,qty) values(rid,(item->>'type_id')::uuid,(item->>'qty')::integer);
+   -- Una línea puede traer type_id (tipo existente) o name (herramienta que no está en la lista: se crea el tipo).
+   if nullif(item->>'type_id','') is null and length(trim(coalesce(item->>'name',''))) between 1 and 100 then
+    select id into aid from tool_store.types where lower(name)=lower(trim(item->>'name')) limit 1;
+    if aid is null then insert into tool_store.types(name) values(trim(item->>'name')) returning id into aid; end if;
+   else aid:=(item->>'type_id')::uuid; end if;
+   insert into tool_store.lines(request_id,type_id,qty) values(rid,aid,(item->>'qty')::integer)
+    on conflict(request_id,type_id) do update set qty=least(100,tool_store.lines.qty+excluded.qty);
   end loop;
  elsif action='cancel' then
   rid:=(payload->>'request_id')::uuid;
