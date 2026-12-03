@@ -309,5 +309,5 @@ body.sm-on .eq-ipad-meta>div:last-child:nth-child(odd){grid-column:1/-1}
 .hx-carga>div{display:flex;justify-content:space-between;font-size:15px;font-weight:600}
 .hx-carga i{display:block;height:10px;border-radius:6px;background:#ececea}
 .hx-carga u{display:block;height:10px;border-radius:6px;background:#1a1a18}
-@media(max-width:900px){.hx-two{grid-template-columns:1fr}.hx-bigs{flex-direction:column}}
-@media(max-width:640px){.hx-title{font-size:28px}.hx-kpis{grid-template-columns:1fr 1fr}.hx-btns .hx-b{flex:1 1 100%}.hx-b{white-space:normal}}
+@media(max-width:900px){.hx-two{grid-template-columns:minmax(0,1fr)}.hx-bigs{flex-direction:column}}
+@media(max-width:640px){.hx-title{font-size:28px}.hx-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.hx-kpis[style*='--n:3']{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hx-kpis[style*='--n:3'] .hx-kpi{padding:14px 12px}.hx-kpis[style*='--n:3'] .hx-kpi span{font-size:12px}.hx-kpis[style*='--n:3'] .hx-kpi b{font-size:28px}.hx-btns .hx-b{flex:1 1 100%}.hx-b{white-space:normal}}
