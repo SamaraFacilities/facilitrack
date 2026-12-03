@@ -241,3 +241,12 @@ body.sm-on #tab-dashboard .action-buttons{display:flex;gap:10px}
   body.sm-on #account-menu{top:auto!important;right:auto!important;left:16px;bottom:76px;border-radius:14px!important}
 }
 @media(max-width:1023px){.sm-foot{display:none}}
+
+/* ── Inicio como el diseño: saludo + botones arriba, etiquetas de estado con punto ── */
+#sm-home .hm-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:var(--gap)}
+#sm-home .hm-head .hm-eyebrow,#sm-home .hm-head .hm-title{margin:0}
+#sm-home .hm-headact{display:flex;gap:10px;flex-wrap:wrap}
+#sm-home .hm-headact .hm-btn{height:44px;padding:0 20px;font-size:14px}
+#sm-home .hm-end .badge,#sm-home .hm-end [class*="badge"]{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:10px;font:700 12px 'Manrope',sans-serif;border:0}
+#sm-home .hm-end .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+@media(max-width:640px){#sm-home .hm-headact{width:100%}#sm-home .hm-headact .hm-btn{flex:1}}
