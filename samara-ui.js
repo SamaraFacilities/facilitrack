@@ -78,7 +78,8 @@ function renderNav(){
     `<button type="button" class="sm-item sm-more-toggle" data-side-more aria-expanded="${sideMore}"><i class="ti ti-dots" aria-hidden="true"></i><span>Más opciones</span><i class="ti ti-chevron-${sideMore?'up':'down'} sm-chev" aria-hidden="true"></i></button>` +
     (sideMore ? `<div class="sm-more-group">${resto.map(i=>itemHTML(i)).join('')}</div>` : '') : '');
   const me = window.curProf, nom = me?.nombre||'';
-  side.insertAdjacentHTML('beforeend', `<div class="sm-user"><span class="sm-av">${esc(nom.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase())}</span><span>${esc(nom)}</span></div>`);
+  const hayNotif = document.getElementById('notif-badge')?.style.display && document.getElementById('notif-badge').style.display!=='none';
+  side.insertAdjacentHTML('beforeend', `<div class="sm-foot"><button type="button" class="sm-user" data-foot="account" aria-label="Cuenta"><span class="sm-av">${esc(nom.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase())}</span><span>${esc(nom)}</span></button><button type="button" class="sm-bell" data-foot="notif" aria-label="Notificaciones"><i class="ti ti-bell" aria-hidden="true"></i>${hayNotif?'<b class="sm-bell-dot"></b>':''}</button></div>`);
   side.scrollTop = top;
   box('sm-bottom','nav').innerHTML = main.map(i=>itemHTML(i,true)).join('') +
     `<button type="button" class="sm-item ${inMore?'active':''}" data-go="more"><i class="ti ti-menu-2" aria-hidden="true"></i><span>Más</span></button>`;
@@ -189,13 +190,15 @@ function renderHome(){
   const venc = o => window.otVencida && window.otVencida(o);
   const titulo = {tecnico:'Técnico de mantenimiento',supervisor_zona:'Supervisor de zona'+(window.curProf?.zona?' · '+window.curProf.zona:''),admin:'Supervisor de mantenimiento',supervisor:'Supervisor de mantenimiento'}[r];
   const date = new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
-  const head = `<p class="hm-eyebrow">${esc(date)}</p><h1 class="hm-title">${esc(titulo)}</h1>`;
+  const nom1 = ((window.curProf?.nombre||'').split(' ')[0])||'';
+  const headAct = {tecnico:[['Registrar bitácora','data-hm-go="bitacoras"',1],['Pedir herramienta','data-hm-go="herramientas"']],supervisor_zona:[['Nuevo vale de herramienta','data-hm-go="herramientas"',1],['Crear orden de trabajo','data-hm-new="1"']]}[r]||[['Crear orden de trabajo','data-hm-new="1"',1],['Ver calendario','data-hm-go="cal-tecnico"']];
+  const head = `<div class="hm-head"><div><p class="hm-eyebrow">${esc(date)} · ${esc(titulo)}</p><h1 class="hm-title">Hola, ${esc(nom1)}</h1></div><div class="hm-headact">${headAct.map(a=>`<button type="button" class="hm-btn${a[2]?' dark':''}" ${a[1]}>${a[0]}</button>`).join('')}</div></div>`;
   const loadingVales = vales===null;
   let html = '';
 
   if(r==='supervisor_zona'){
     const lista = [...open].sort(orden), mv = misVales(), porConf = mv.filter(v=>v.status==='Listo'||v.status==='Enviado').length;
-    html = `${head}<div class="hm-actions"><button type="button" class="hm-big dark" data-hm-go="herramientas"><strong>Nuevo vale de herramienta</strong><span>Pide herramienta al cuarto de herramientas</span></button><button type="button" class="hm-big" data-hm-new="1"><strong>Reportar falla / Crear orden de trabajo</strong><span>Abre una orden para Mantenimiento</span></button></div>
+    html = `${head}
     <div class="hm-kpis">${kpi('Mis órdenes abiertas',open.length)}${kpi('Mis vales activos',loadingVales?'–':mv.length)}${kpi('Por confirmar recepción',loadingVales?'–':porConf)}</div>
     <div class="hm-two">${card('Mis órdenes','Ver todas','ordenes',lista.slice(0,5).map(o=>ordRow(o)).join('')||vacio('Sin órdenes abiertas.'))}${card('Mis vales','Ver mis vales','herramientas',loadingVales?vacio('Cargando vales…'):(mv.slice(0,5).map(valeRow).join('')||vacio('Sin vales activos.')))}</div>`;
   } else if(r==='tecnico'){
@@ -203,7 +206,7 @@ function renderHome(){
     const asignadas = open.filter(o=>o.tecnico_id===window.curUser?.id).length, prog = open.filter(o=>o.estado==='En progreso').length, hoy = open.filter(o=>day(o.fecha_programada)===now).length;
     html = `${head}${sig?`<section class="hm-next"><small>SIGUIENTE ORDEN</small><h2>${esc(sig.equipo_nombre||'Sin equipo')}</h2><p>${tit(sig)}</p><p class="hm-meta">#${esc(sig.id)} · ${esc(sig.tipo||'')} · Prioridad ${esc(sig.prioridad||'–')}</p>${window.barraAvanceOT?window.barraAvanceOT(sig):''}<div class="hm-next-act"><button type="button" class="hm-btn dark" data-ot-start="${esc(sig.id)}">Iniciar</button><button type="button" class="hm-btn" data-ot="${esc(sig.id)}">Ver detalle</button></div></section>`:''}
     <div class="hm-kpis">${kpi('Asignadas a mí',asignadas)}${kpi('En progreso',prog)}${kpi('Para hoy',hoy)}</div>
-    <div class="hm-actions"><button type="button" class="hm-big dark" data-hm-go="bitacoras"><strong>Registrar bitácora</strong></button><button type="button" class="hm-big" data-hm-go="herramientas"><strong>Pedir herramienta (vale)</strong></button></div>
+    
     <div class="hm-two">${card('Mis órdenes','Ver todas','ordenes',lista.slice(0,5).map(o=>ordRow(o)).join('')||vacio('Sin órdenes asignadas.'))}${card('Herramienta a mi cargo','Ver vales','herramientas',loadingVales?vacio('Cargando vales…'):(mv.slice(0,5).map(valeRow).join('')||vacio('Sin herramienta a tu cargo.')))}</div>`;
   } else {
     const porAsignar = open.filter(o=>!o.tecnico_id).sort(orden), carga = {};
@@ -211,7 +214,7 @@ function renderHome(){
     const filas = Object.entries(carga).sort((a,b)=>b[1]-a[1]).slice(0,8), max = filas[0]?.[1]||1;
     const porRev = valesAbiertos().filter(v=>['Solicitado','Pendiente por faltantes'].includes(v.status));
     html = `${head}<div class="hm-kpis four">${kpi('Abiertas',open.length)}${kpi('Urgentes',open.filter(urg).length,'red')}${kpi('Vencidas',open.filter(venc).length,'red')}${kpi('Sin asignar',porAsignar.length)}</div>
-    <div class="hm-actions"><button type="button" class="hm-big dark" data-hm-new="1"><strong>Crear orden de trabajo</strong></button><button type="button" class="hm-big" data-hm-go="cal-tecnico"><strong>Ver calendario</strong></button></div>
+    
     <div class="hm-two">${card('Por asignar','Ver todas','ordenes',porAsignar.slice(0,5).map(o=>ordRow(o,`<button type="button" class="hm-btn" data-ot="${esc(o.id)}">Asignar</button>`)).join('')||vacio('Todo está asignado.'))}
     <div class="hm-col">${card('Carga por técnico','', '',filas.map(([n,c])=>`<div class="hm-carga"><span>${esc(n)}</span><i><u style="width:${Math.round(c/max*100)}%"></u></i><b>${c}</b></div>`).join('')||vacio('Sin órdenes asignadas.'))}
     ${card('Vales por revisar','Ver vales','herramientas',loadingVales?vacio('Cargando vales…'):(porRev.slice(0,4).map(valeRow).join('')||vacio('Sin vales por revisar.')))}</div></div>`;
@@ -274,6 +277,8 @@ setInterval(()=>{
 
 document.addEventListener('click', e => {
   if(e.target.id==='sm-more' || e.target.closest('[data-close]')){ closeMore(); return; }
+  const ft = e.target.closest('[data-foot]');
+  if(ft){ if(ft.dataset.foot==='account') window.toggleAccountMenu?.(); else window.toggleNotifPanel?.(); return; }
   if(e.target.closest('[data-side-more]')){ sideMore = !sideMore; renderNav(); return; }
   const nav = e.target.closest('[data-go]'); if(nav){ go(nav.dataset.go); return; }
   const hm = e.target.closest('#sm-home [data-hm-go],#sm-home [data-hm-new],#sm-home [data-ot-start]');

@@ -2,7 +2,7 @@
 // SAMARA FACILITIES — Service Worker v5
 // ═══════════════════════════════════════════════════════════════
 
-const CACHE_NAME = 'samara-v16-facilities-test';
+const CACHE_NAME = 'samara-v18-facilities-test';
 const SUPA_URL   = 'https://knzelkthjzdtlghaizmr.supabase.co';
 const SUPA_KEY   = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtuemVsa3RoanpkdGxnaGFpem1yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg3NjY2NTQsImV4cCI6MjA5NDM0MjY1NH0.xL1cAwZ4kQ-u1bILLm-WMR-5j-PH_MJ8aVjBRCuhi6k';
 const APP_ROOT = new URL('./', self.location.href);
