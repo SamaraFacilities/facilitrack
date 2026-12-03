@@ -1254,8 +1254,8 @@ tr:hover td { background: var(--bg3) !important; }
 
     <!-- TAB: EQUIPOS -->
     <div id="tab-equipos" class="panel-hidden">
-      <div class="card">
-        <div class="card-header"><div class="card-title"><i class="ti ti-settings-2"></i> Inventario de equipos</div><button class="btn-sm btn-primary btn-crear-equipo" onclick="openModalEq()"><i class="ti ti-plus"></i> Agregar</button></div>
+      <div class="eqx">
+        <div class="eqx-heading"><div><h1 class="eqx-title">Equipos</h1><p class="eqx-sub" id="eqx-sub"></p></div><button type="button" class="eqx-new btn-crear-equipo" onclick="openModalEq()">+ Agregar equipo</button></div>
         <div id="eq-wrap"><div class="loading"><div class="spinner"></div></div></div>
       </div>
     </div><!-- /tab-equipos -->
@@ -3915,78 +3915,87 @@ async function eliminarOT(id){
 }
 
 // ── EQUIPOS ──
+// ── EQUIPOS: una fila por equipo (PC) y tarjetas compactas (celular). Los indicadores filtran la lista. ──
+let _eqxFiltro='';
+function eqxPM(e){
+  // Avance hacia el próximo PM con las mismas horas y frecuencia de siempre (no cambia la regla de "PM requerido").
+  const h=e.horas_actuales||0, f=e.frec_pm_horas||0;
+  if(!f) return {txt:'Sin frecuencia de PM',pct:0,cls:'none'};
+  const pct=Math.min(100,Math.round(h/f*100));
+  if(h>=f) return {txt:h>f?`Vencido por ${h-f} h`:'PM alcanzado',pct:100,cls:'red'};
+  return {txt:`${h} h de ${f} h · faltan ${f-h} h`,pct,cls:pct>=80?'amber':'green'};
+}
+function eqxEstado(e){
+  const reqPM=(e.horas_actuales||0)>=(e.frec_pm_horas||999999)&&(e.horas_actuales||0)>0;
+  const est=e.estado||'Operativo';
+  if(/fuera/i.test(est)) return {key:'fuera',reqPM,pill:`<span class="eqx-pill red"><i></i>${fdyEsc(est)}</span>`};
+  if(reqPM) return {key:'pm',reqPM,pill:`<span class="eqx-pill amber"><i></i>PM requerido</span>`};
+  const cls=/operativo/i.test(est)?'green':/manten/i.test(est)?'amber':'gray';
+  return {key:/operativo/i.test(est)?'op':'otro',reqPM,pill:`<span class="eqx-pill ${cls}"><i></i>${fdyEsc(est)}</span>`};
+}
+function eqxMas(e){
+  const r=curProf.rol, admin=r==='admin', it=[];
+  if(admin) it.push(`<button type="button" onclick="openRefaccionesEquipo(${e.id})"><i class="ti ti-package"></i> Refacciones</button>`,`<button type="button" onclick="openClBuilder(${e.id})"><i class="ti ti-list-check"></i> Checklist</button>`);
+  if(['admin','supervisor'].includes(r)) it.push(`<button type="button" onclick="registrarHoras(${e.id})"><i class="ti ti-clock-plus"></i> Sumar horas de uso</button>`);
+  if(admin) it.push(`<button type="button" onclick="openModalEq(${e.id})"><i class="ti ti-edit"></i> Editar</button>`,`<button type="button" class="red" onclick="eliminarEquipo(${e.id})"><i class="ti ti-trash"></i> Eliminar</button>`);
+  return it.length?`<details class="eqx-more"><summary class="eqx-ib" aria-label="Más acciones" title="Más acciones"><i class="ti ti-dots"></i></summary><div class="eqx-menu">${it.join('')}</div></details>`:'';
+}
+// Los AC (código AC-..) no llevan zona: no se muestra "Sin zona · Asignar".
+function eqxEsAC(e){return /^AC-/i.test(e.codigo||'');}
+function eqxZona(e){
+  if(e.area) return fdyEsc(e.area);
+  if(eqxEsAC(e)) return '<span class="eqx-sinzona">—</span>';
+  return curProf.rol==='admin'?`<span class="eqx-sinzona">Sin zona · <button type="button" onclick="openModalEq(${e.id})">Asignar</button></span>`:'<span class="eqx-sinzona">Sin zona</span>';
+}
 function renderEquipos(){
   const _eqWrap=document.getElementById('eq-wrap');
   if(!_eqWrap) return;
-  if(!allEqs.length){_eqWrap.innerHTML='<div class="empty-state"><i class="ti ti-settings-2"></i><br>Sin equipos registrados</div>';return;}
-  let table=`<div class="eq-table-view"><table><thead><tr><th>Código</th><th>Nombre</th><th>Zona Asignada</th><th>Uso (Hrs)</th><th>Frec. PM</th><th>Estado</th><th></th></tr></thead><tbody>`;
-  table+=allEqs.map(e=>{
-    const reqPM=(e.horas_actuales||0)>=(e.frec_pm_horas||999999)&&(e.horas_actuales||0)>0;
-    const gcol=window.colorGrupo?colorGrupo(e.grupo):'#555555';
-    return`<tr style="box-shadow:inset 4px 0 0 ${gcol}">
-      <td style="font-size:11px;color:var(--txt2);font-family:monospace;">${e.codigo}</td>
-      <td><strong style="font-weight:500;">${e.nombre}</strong><div style="font-size:10px;color:${gcol};">${e.grupo||'General'}</div></td>
-      <td style="color:var(--txt2);font-size:12px;font-weight:500;">${e.area||'–'}</td>
-      <td style="font-size:12px;">${e.horas_actuales||0}</td>
-      <td style="font-size:12px;color:var(--txt2);">cada ${e.frec_pm_horas||0}h</td>
-      <td>${badge(e.estado)} ${reqPM?'<span class="badge badge-red" style="margin-left:4px;">PM Req.</span>':''}</td>
-      <td style="display:flex;gap:6px;">
-        <button class="btn-sm" title="Generar QR" onclick="verQRById(${e.id})"><i class="ti ti-qrcode"></i></button>
-        <button class="btn-sm" title="Bitácoras del equipo" onclick="abrirBitacorasEquipo(${e.id})"><i class="ti ti-notebook"></i></button>
-        ${curProf.rol==='admin'?`<button class="btn-sm" title="Refacciones del equipo" onclick="openRefaccionesEquipo(${e.id})"><i class="ti ti-package"></i></button>`:''}
-        ${curProf.rol==='admin'?`<button class="btn-sm" title="Editar Checklist" onclick="openClBuilder(${e.id})" style="color:var(--blue-txt);"><i class="ti ti-list-check"></i></button>`:''}
-        ${['admin','supervisor'].includes(curProf.rol)?`<button class="btn-sm" title="Sumar horas de uso" onclick="registrarHoras(${e.id})"><i class="ti ti-clock-plus"></i></button>`:''}
-        ${curProf.rol==='admin'?`
-          <button class="btn-sm" title="Editar" onclick="openModalEq(${e.id})"><i class="ti ti-edit"></i></button>
-          <button class="btn-sm btn-danger" title="Eliminar" onclick="eliminarEquipo(${e.id})"><i class="ti ti-trash"></i></button>
-        `:''}
-      </td>
-    </tr>`;
-  }).join('');
-  table+=`</tbody></table></div>`;
-
-  const cards=`<div class="eq-card-view">${allEqs.map(e=>{
-    const reqPM=(e.horas_actuales||0)>=(e.frec_pm_horas||999999)&&(e.horas_actuales||0)>0;
-    const admin=curProf.rol==='admin';
-    return `<article class="eq-ipad-card">
-      <div class="eq-ipad-top">
-        <span class="eq-ipad-code">${e.codigo||'Sin código'}</span>
-        <div>${badge(e.estado)}${reqPM?'<span class="badge badge-red" style="margin-left:5px;">PM requerido</span>':''}</div>
-      </div>
-      <h3>${e.nombre||'Equipo sin nombre'}</h3>
-      <div class="eq-ipad-meta">
-        <div><span>Zona</span><strong>${e.area||'Sin asignar'}</strong></div>
-        <div><span>Uso</span><strong>${e.horas_actuales||0} h</strong></div>
-        <div><span>Frecuencia PM</span><strong>Cada ${e.frec_pm_horas||0} h</strong></div>
-      </div>
-      <div class="eq-ipad-primary">
-        <button class="btn-sm" onclick="verQRById(${e.id})"><i class="ti ti-qrcode"></i> Ver QR</button>
-        <button class="btn-sm" onclick="abrirBitacorasEquipo(${e.id})"><i class="ti ti-notebook"></i> Bitácora</button>
-      </div>
-      ${admin?`<details class="eq-ipad-more"><summary><i class="ti ti-dots"></i> Más acciones</summary><div class="eq-ipad-more-grid">
-        <button class="btn-sm" onclick="openRefaccionesEquipo(${e.id})"><i class="ti ti-package"></i> Refacciones</button>
-        <button class="btn-sm" onclick="openClBuilder(${e.id})"><i class="ti ti-list-check"></i> Checklist</button>
-        <button class="btn-sm" onclick="openModalEq(${e.id})"><i class="ti ti-edit"></i> Editar</button>
-        <button class="btn-sm btn-danger" onclick="eliminarEquipo(${e.id})"><i class="ti ti-trash"></i> Eliminar</button>
-      </div></details>`:''}
-    </article>`;
-  }).join('')}</div>`;
-  const nPM=allEqs.filter(e=>(e.horas_actuales||0)>=(e.frec_pm_horas||999999)&&(e.horas_actuales||0)>0).length;
-  const nOp=allEqs.filter(e=>/operativo/i.test(e.estado||'')).length;
-  const nFuera=allEqs.filter(e=>/fuera/i.test(e.estado||'')).length;
   const zonas=[...new Set(allEqs.map(e=>e.area).filter(Boolean))].sort();
-  const bar=`<div class="eqx-stats"><div><small>Equipos</small><b>${allEqs.length}</b></div><div><small>Operativos</small><b>${nOp}</b></div><div><small>PM requerido</small><b class="${nPM?'red':''}">${nPM}</b></div><div><small>Fuera de servicio</small><b class="${nFuera?'red':''}">${nFuera}</b></div></div>
-  <div class="eqx-tools"><input id="eqx-q" type="search" placeholder="Buscar por código o nombre" oninput="eqxFiltrar()"><select id="eqx-z" onchange="eqxFiltrar()"><option value="">Todas las zonas</option>${zonas.map(z=>`<option>${z}</option>`).join('')}</select></div>`;
-  _eqWrap.innerHTML=bar+table+cards;
+  const sub=document.getElementById('eqx-sub');
+  if(sub) sub.textContent=allEqs.length?`${allEqs.length} equipo${allEqs.length===1?'':'s'} en ${zonas.length} zona${zonas.length===1?'':'s'}. Toca un indicador para filtrar.`:'';
+  if(!allEqs.length){_eqWrap.innerHTML='<div class="empty-state"><i class="ti ti-settings-2"></i><br>Sin equipos registrados</div>';return;}
+  const datos=allEqs.map(e=>({e,pm:eqxPM(e),st:eqxEstado(e)}));
+  const bar=({pm})=>`<div class="eqx-pm"><span class="${pm.cls==='red'?'red':''}">${pm.txt}</span><span class="eqx-track"><span class="${pm.cls}" style="width:${pm.pct}%"></span></span></div>`;
+  const attrs=({e,st})=>`data-op="${/operativo/i.test(e.estado||'')?1:''}" data-pm="${st.reqPM?1:''}" data-fuera="${/fuera/i.test(e.estado||'')?1:''}" data-zona="${fdyEsc(e.area||'')}" data-ac="${eqxEsAC(e)?1:''}" data-q="${fdyEsc(((e.codigo||'')+' '+(e.nombre||'')).toLowerCase())}"`;
+  const qr=e=>`<button type="button" class="eqx-ib" title="Ver QR" aria-label="Ver QR de ${fdyEsc(e.codigo||e.nombre||'')}" onclick="verQRById(${e.id})"><i class="ti ti-qrcode"></i></button>`;
+  const bit=e=>`<button type="button" class="eqx-ib" title="Bitácora" aria-label="Bitácora de ${fdyEsc(e.codigo||e.nombre||'')}" onclick="abrirBitacorasEquipo(${e.id})"><i class="ti ti-notebook"></i></button>`;
+  const filas=datos.map(d=>{const e=d.e;return `<div class="eqx-row" ${attrs(d)}>
+    <div class="eqx-name"><span class="eqx-code">${fdyEsc(e.codigo||'Sin código')}</span><span><strong>${fdyEsc(e.nombre||'Equipo sin nombre')}</strong>${e.grupo?`<small>${fdyEsc(e.grupo)}</small>`:''}</span></div>
+    <span class="eqx-zona">${eqxZona(e)}</span>${bar(d)}<div>${d.st.pill}</div>
+    <div class="eqx-acts">${qr(e)}${bit(e)}${eqxMas(e)}</div></div>`;}).join('');
+  const tarjetas=datos.map(d=>{const e=d.e;return `<article class="eqx-card" ${attrs(d)}>
+    <div class="eqx-card-top"><span class="eqx-code">${fdyEsc(e.codigo||'Sin código')}</span>${d.st.pill}</div>
+    <div><strong>${fdyEsc(e.nombre||'Equipo sin nombre')}</strong>${e.area?`<div class="eqx-card-zona">${fdyEsc(e.area)}</div>`:eqxEsAC(e)?'':`<div class="eqx-card-zona">${eqxZona(e)}</div>`}</div>${bar(d)}
+    <div class="eqx-card-acts"><button type="button" class="eqx-b" onclick="verQRById(${e.id})"><i class="ti ti-qrcode"></i> Ver QR</button><button type="button" class="eqx-b" onclick="abrirBitacorasEquipo(${e.id})"><i class="ti ti-notebook"></i> Bitácora</button>${eqxMas(e)}</div></article>`;}).join('');
+  // Mismas cuentas que antes: operativos y fuera por estado, PM requerido por horas.
+  const nOp=allEqs.filter(e=>/operativo/i.test(e.estado||'')).length, nPM=datos.filter(d=>d.st.reqPM).length, nFuera=allEqs.filter(e=>/fuera/i.test(e.estado||'')).length;
+  const kpi=(f,label,val,dot)=>`<button type="button" class="eqx-kpi${_eqxFiltro===f?' on':''}" aria-pressed="${_eqxFiltro===f}" onclick="eqxSetFiltro('${f}')"><span>${dot?`<i style="background:${dot}"></i>`:''}${label}</span><b>${val}</b></button>`;
+  _eqWrap.innerHTML=`<div class="eqx-stats">${kpi('','Equipos',allEqs.length)}${kpi('op','Operativos',nOp,'#2f8f4f')}${kpi('pm','PM requerido',nPM,'#e08a00')}${kpi('fuera','Fuera de servicio',nFuera,'#b3261e')}</div>
+  <div class="eqx-tools"><label class="eqx-search"><i class="ti ti-search" aria-hidden="true"></i><input id="eqx-q" type="search" placeholder="Buscar por código o nombre" aria-label="Buscar por código o nombre" oninput="eqxFiltrar()"></label><select id="eqx-z" aria-label="Zona" onchange="eqxFiltrar()"><option value="">Todas las zonas</option>${zonas.map(z=>`<option value="${fdyEsc(z)}">${fdyEsc(z)}</option>`).join('')}<option value="__sin">Sin zona</option></select></div>
+  <section class="eqx-list"><div class="eqx-row eqx-head"><span>Equipo</span><span>Zona</span><span>Uso y próximo PM</span><span>Estado</span><span></span></div>${filas}<div class="eqx-foot" id="eqx-count"></div></section>
+  <div class="eqx-cards">${tarjetas}</div><p class="eqx-empty" id="eqx-empty" hidden>Ningún equipo coincide con el filtro.</p>`;
+  eqxFiltrar();
+}
+function eqxSetFiltro(f){
+  _eqxFiltro=_eqxFiltro===f?'':f;
+  document.querySelectorAll('#eq-wrap .eqx-kpi').forEach(b=>{const on=b.getAttribute('onclick')===`eqxSetFiltro('${_eqxFiltro}')`;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
   eqxFiltrar();
 }
 function eqxFiltrar(){
-  const q=(document.getElementById('eqx-q')?.value||'').toLowerCase(), z=document.getElementById('eqx-z')?.value||'';
-  document.querySelectorAll('#eq-wrap .eq-ipad-card').forEach(c=>{
-    const t=c.textContent.toLowerCase(), okZ=!z||t.includes(z.toLowerCase());
-    c.style.display=(!q||t.includes(q))&&okZ?'':'none';
+  const q=(document.getElementById('eqx-q')?.value||'').toLowerCase().trim(), z=document.getElementById('eqx-z')?.value||'';
+  let vis=0,total=0;
+  document.querySelectorAll('#eq-wrap .eqx-row[data-q],#eq-wrap .eqx-card').forEach(el=>{
+    const okF=!_eqxFiltro||!!el.dataset[_eqxFiltro];
+    const okZ=!z||(z==='__sin'?!el.dataset.zona&&!el.dataset.ac:el.dataset.zona===z);
+    const ok=okF&&okZ&&(!q||el.dataset.q.includes(q));
+    el.hidden=!ok;
+    if(el.classList.contains('eqx-row')){total++;if(ok)vis++;}
   });
+  const c=document.getElementById('eqx-count'); if(c) c.textContent=`Mostrando ${vis} de ${total} equipo${total===1?'':'s'}`;
+  const em=document.getElementById('eqx-empty'); if(em) em.hidden=vis>0;
 }
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList?.contains('eqx-more')&&d.open)document.querySelectorAll('#eq-wrap details.eqx-more[open]').forEach(x=>{if(x!==d)x.open=false;});},true);
+document.addEventListener('click',e=>{if(!e.target.closest('#eq-wrap details.eqx-more'))document.querySelectorAll('#eq-wrap details.eqx-more[open]').forEach(x=>x.open=false);else if(e.target.closest('.eqx-menu button'))e.target.closest('details').open=false;});
 
 function llenarGruposEquipo(valor){
   const sel=document.getElementById('eq-grupo'); if(!sel||!window.PM_GRUPOS) return;
