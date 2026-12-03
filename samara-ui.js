@@ -75,7 +75,7 @@ function renderNav(){
     principal = all.filter(i=>MAIN.includes(i.key)); resto = all.filter(i=>!MAIN.includes(i.key));
   }
   if(resto.some(i=>i.key===current)) sideMore = true;
-  side.innerHTML = principal.map(i=>itemHTML(i)).join('') + (resto.length ?
+  side.innerHTML = `<div class="ds-brand ds-side-brand"><img src="samara-logo.png" alt="Samara" class="ds-logo"><span class="ds-tag">FACILITIES</span></div>` + principal.map(i=>itemHTML(i)).join('') + (resto.length ?
     `<button type="button" class="sm-item sm-more-toggle" data-side-more aria-expanded="${sideMore}"><span>Más</span></button>` +
     (sideMore ? `<div class="sm-more-group">${resto.map(i=>itemHTML(i)).join('')}</div>` : '') : '');
   const me = window.curProf, nom = me?.nombre||'';
@@ -258,7 +258,10 @@ function decorarHeader(){
   if(left && !left.querySelector('.ds-brand')){
     const b = document.createElement('div');
     b.className = 'ds-brand';
-    b.innerHTML = '<span class="ds-word">Samara</span><span class="ds-tag">FACILITIES</span>';
+    const logo = left.querySelector('img');
+    if(logo) b.appendChild(logo);
+    else b.insertAdjacentHTML('afterbegin','<img src="samara-logo.png" alt="Samara" class="ds-logo">');
+    b.insertAdjacentHTML('beforeend','<span class="ds-tag">FACILITIES</span>');
     left.prepend(b);
   }
   const right = document.querySelector('#app .header-right');

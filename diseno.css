@@ -2,10 +2,20 @@
 body.sm-on, body.sm-on #app{background:#ececec}
 body.sm-on .main{background:transparent}
 body.sm-on .header{background:#fff;border-bottom:0;box-shadow:none;min-height:64px}
-body.sm-on .header-left img,.hdr-logo{display:none!important}
-.ds-brand{display:flex;align-items:center;gap:8px}
-.ds-word{font-weight:800;font-size:22px;letter-spacing:-.04em;color:#141414}
-.ds-tag{font-size:10px;font-weight:800;letter-spacing:.08em;background:#ecece9;color:#4a4a47;border-radius:6px;padding:3px 7px}
+.ds-brand,.ds-login-brand{display:flex;align-items:center;gap:8px}
+.ds-brand img,.hdr-logo,.ds-logo{display:block!important;height:28px;width:auto!important;max-width:none!important;object-fit:contain}
+.ds-tag{font-size:10px;font-weight:800;letter-spacing:.08em;background:#ecece9;color:#4a4a47;border-radius:6px;padding:3px 7px;line-height:1}
+.ds-login-brand{justify-content:center;margin-bottom:28px}
+.ds-login-logo{height:48px!important}
+.ds-side-brand{padding:4px 8px 16px}
+.ds-side-brand img{height:24px!important}
+@media(max-width:1023px){
+  body.sm-on .header-left img,.hdr-logo{display:block!important;height:22px!important}
+}
+@media(min-width:1024px){
+  .ds-login-logo{height:56px!important}
+  body.sm-on .header-left img{display:block!important}
+}
 .ds-nueva{background:#141414;color:#fff;border:0;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer}
 .user-chip{background:#f3f3f1;border-radius:999px;padding:4px 8px 4px 4px}
 
