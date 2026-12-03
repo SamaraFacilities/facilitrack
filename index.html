@@ -3828,7 +3828,21 @@ function renderEquipos(){
       </div></details>`:''}
     </article>`;
   }).join('')}</div>`;
-  _eqWrap.innerHTML=table+cards;
+  const nPM=allEqs.filter(e=>(e.horas_actuales||0)>=(e.frec_pm_horas||999999)&&(e.horas_actuales||0)>0).length;
+  const nOp=allEqs.filter(e=>/operativo/i.test(e.estado||'')).length;
+  const nFuera=allEqs.filter(e=>/fuera/i.test(e.estado||'')).length;
+  const zonas=[...new Set(allEqs.map(e=>e.area).filter(Boolean))].sort();
+  const bar=`<div class="eqx-stats"><div><small>Equipos</small><b>${allEqs.length}</b></div><div><small>Operativos</small><b>${nOp}</b></div><div><small>PM requerido</small><b class="${nPM?'red':''}">${nPM}</b></div><div><small>Fuera de servicio</small><b class="${nFuera?'red':''}">${nFuera}</b></div></div>
+  <div class="eqx-tools"><input id="eqx-q" type="search" placeholder="Buscar por código o nombre" oninput="eqxFiltrar()"><select id="eqx-z" onchange="eqxFiltrar()"><option value="">Todas las zonas</option>${zonas.map(z=>`<option>${z}</option>`).join('')}</select></div>`;
+  _eqWrap.innerHTML=bar+table+cards;
+  eqxFiltrar();
+}
+function eqxFiltrar(){
+  const q=(document.getElementById('eqx-q')?.value||'').toLowerCase(), z=document.getElementById('eqx-z')?.value||'';
+  document.querySelectorAll('#eq-wrap .eq-ipad-card').forEach(c=>{
+    const t=c.textContent.toLowerCase(), okZ=!z||t.includes(z.toLowerCase());
+    c.style.display=(!q||t.includes(q))&&okZ?'':'none';
+  });
 }
 
 function openModalEq(id=null){

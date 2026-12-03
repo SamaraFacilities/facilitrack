@@ -173,12 +173,15 @@ async function cargarVales(){
 }
 const valesAbiertos = () => (vales||[]).filter(v=>!['Devuelto','Cancelado'].includes(v.status));
 const misVales = () => valesAbiertos().filter(v=>v.owner_id===window.curUser?.id);
+const TONO = {blue:['#e4edff','#1c3f94','#2563eb'],amber:['#fff1d6','#8a4b00','#e08a00'],green:['#e3f1e6','#1f5f35','#2f8f4f'],red:['#fde8e6','#8f1d15','#b3261e'],gray:['#ececea','#363633','#85857f']};
+const tonoDe = t => ({'En progreso':'blue','Entregado':'blue','Asignada':'blue','Asignado':'blue','Pendiente':'amber','Enviado':'amber','Solicitado':'amber','Pendiente por faltantes':'amber','Listo':'amber','Creada':'amber','Completada':'green','Cerrada':'green','Cerrado':'green','Devuelto':'green','Urgente':'red','Vencida':'red'}[t]||'gray');
+const pill = t => { const c = TONO[tonoDe(t)]; return `<span class="hx-pill" style="background:${c[0]};color:${c[1]}"><i style="background:${c[2]}"></i>${esc(t)}</span>`; };
 const tit = o => esc(o.descripcion||o.equipo_nombre||'Sin descripción');
-const ordRow = (o,btn) => `<div class="hm-row"><div><small>#${esc(o.id)} · ${o.estado==='Urgente'||o.prioridad==='Urgente'?'<b class="hm-urg">URGENTE</b>':esc(o.prioridad||o.tipo||'')}</small><strong>${esc(o.equipo_nombre||'Sin equipo')}</strong><span>${tit(o)}</span>${window.barraAvanceOT?window.barraAvanceOT(o):''}</div><div class="hm-end">${btn||window.badge(esc(o.estado))}</div></div>`;
-const valeRow = v => `<div class="hm-row"><div><small>VH-${esc(v.folio)}</small><strong>${esc(v.purpose||v.area||'Vale')}</strong></div><div class="hm-end">${window.badge(esc(v.status))}</div></div>`;
-const card = (t,link,go,body) => `<section class="hm-card"><header><h3>${t}</h3>${link?`<button type="button" data-hm-go="${go}">${link}</button>`:''}</header>${body}</section>`;
-const kpi = (l,n,cls='') => `<div class="hm-kpi ${cls}"><small>${l}</small><b>${n}</b></div>`;
-const vacio = t => `<p class="hm-empty">${t}</p>`;
+const ordRow = (o,btn) => `<div class="hx-row" data-ot="${esc(o.id)}"><span class="hx-txt"><small>#${esc(o.id)} · ${o.estado==='Urgente'||o.prioridad==='Urgente'?'<em>URGENTE</em>':esc(o.prioridad||o.tipo||'')}${o.equipo_nombre&&o.descripcion?' · '+esc(o.equipo_nombre):''}</small><strong>${tit(o)}</strong></span>${btn||pill(o.estado)}</div>`;
+const valeRow = v => `<div class="hx-row"><span class="hx-txt"><small>VH-${esc(v.folio)}</small><strong>${esc(v.purpose||v.area||'Vale')}</strong></span>${pill(v.status)}</div>`;
+const card = (t,link,go,body) => `<section class="hx-card"><header><h3>${t}</h3>${link?`<button type="button" data-hm-go="${go}">${link}</button>`:''}</header>${body}</section>`;
+const kpi = (l,n,cls='') => `<div class="hx-kpi ${cls}"><span>${l}</span><b>${n}</b></div>`;
+const vacio = t => `<p class="hx-empty">${t}</p>`;
 function renderHome(){
   const r = role();
   if(!['tecnico','supervisor_zona','admin','supervisor'].includes(r)) return renderHomeGenerica();
@@ -190,35 +193,34 @@ function renderHome(){
   const venc = o => window.otVencida && window.otVencida(o);
   const titulo = {tecnico:'Técnico de mantenimiento',supervisor_zona:'Supervisor de zona'+(window.curProf?.zona?' · '+window.curProf.zona:''),admin:'Supervisor de mantenimiento',supervisor:'Supervisor de mantenimiento'}[r];
   const date = new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
-  const nom1 = ((window.curProf?.nombre||'').split(' ')[0])||'';
-  const headAct = {tecnico:[['Registrar bitácora','data-hm-go="bitacoras"',1],['Pedir herramienta','data-hm-go="herramientas"']],supervisor_zona:[['Nuevo vale de herramienta','data-hm-go="herramientas"',1],['Crear orden de trabajo','data-hm-new="1"']]}[r]||[['Crear orden de trabajo','data-hm-new="1"',1],['Ver calendario','data-hm-go="cal-tecnico"']];
-  const head = `<div class="hm-head"><div><p class="hm-eyebrow">${esc(date)} · ${esc(titulo)}</p><h1 class="hm-title">Hola, ${esc(nom1)}</h1></div><div class="hm-headact">${headAct.map(a=>`<button type="button" class="hm-btn${a[2]?' dark':''}" ${a[1]}>${a[0]}</button>`).join('')}</div></div>`;
+  const head = `<div class="hx-head"><p class="hx-eyebrow">${esc(date.charAt(0).toUpperCase()+date.slice(1))}</p><h1 class="hx-title">${esc(titulo)}</h1></div>`;
   const loadingVales = vales===null;
   let html = '';
 
   if(r==='supervisor_zona'){
     const lista = [...open].sort(orden), mv = misVales(), porConf = mv.filter(v=>v.status==='Listo'||v.status==='Enviado').length;
-    html = `${head}
-    <div class="hm-kpis">${kpi('Mis órdenes abiertas',open.length)}${kpi('Mis vales activos',loadingVales?'–':mv.length)}${kpi('Por confirmar recepción',loadingVales?'–':porConf)}</div>
-    <div class="hm-two">${card('Mis órdenes','Ver todas','ordenes',lista.slice(0,5).map(o=>ordRow(o)).join('')||vacio('Sin órdenes abiertas.'))}${card('Mis vales','Ver mis vales','herramientas',loadingVales?vacio('Cargando vales…'):(mv.slice(0,5).map(valeRow).join('')||vacio('Sin vales activos.')))}</div>`;
+    html = `${head}<div class="hx-bigs"><button type="button" class="hx-big dark" data-hm-go="herramientas"><b>Nuevo vale de herramienta</b><span>Pide herramienta al cuarto de herramientas</span></button><button type="button" class="hx-big" data-hm-new="1"><b>Reportar falla / Crear orden de trabajo</b><span>Abre una orden para Mantenimiento</span></button></div>
+    <div class="hx-kpis" style="--n:3">${kpi('Mis órdenes abiertas',open.length)}${kpi('Mis vales activos',loadingVales?'–':mv.length)}${kpi('Por confirmar recepción',loadingVales?'–':porConf)}</div>
+    <div class="hx-two">${card('Mis órdenes','Ver todas','ordenes',lista.slice(0,5).map(o=>ordRow(o)).join('')||vacio('Sin órdenes abiertas.'))}${card('Mis vales','Ver mis vales','herramientas',loadingVales?vacio('Cargando vales…'):(mv.slice(0,5).map(valeRow).join('')||vacio('Sin vales activos.')))}</div>`;
   } else if(r==='tecnico'){
     const lista = [...open].sort(orden), sig = lista.find(o=>canStart(o)) || lista[0], mv = misVales();
     const asignadas = open.filter(o=>o.tecnico_id===window.curUser?.id).length, prog = open.filter(o=>o.estado==='En progreso').length, hoy = open.filter(o=>day(o.fecha_programada)===now).length;
-    html = `${head}${sig?`<section class="hm-next"><small>SIGUIENTE ORDEN</small><h2>${esc(sig.equipo_nombre||'Sin equipo')}</h2><p>${tit(sig)}</p><p class="hm-meta">#${esc(sig.id)} · ${esc(sig.tipo||'')} · Prioridad ${esc(sig.prioridad||'–')}</p>${window.barraAvanceOT?window.barraAvanceOT(sig):''}<div class="hm-next-act"><button type="button" class="hm-btn dark" data-ot-start="${esc(sig.id)}">Iniciar</button><button type="button" class="hm-btn" data-ot="${esc(sig.id)}">Ver detalle</button></div></section>`:''}
-    <div class="hm-kpis">${kpi('Asignadas a mí',asignadas)}${kpi('En progreso',prog)}${kpi('Para hoy',hoy)}</div>
-    
-    <div class="hm-two">${card('Mis órdenes','Ver todas','ordenes',lista.slice(0,5).map(o=>ordRow(o)).join('')||vacio('Sin órdenes asignadas.'))}${card('Herramienta a mi cargo','Ver vales','herramientas',loadingVales?vacio('Cargando vales…'):(mv.slice(0,5).map(valeRow).join('')||vacio('Sin herramienta a tu cargo.')))}</div>`;
+    html = `${head}${sig?`<section class="hx-next"><small>SIGUIENTE ORDEN</small><h2>${tit(sig)}</h2><p>#${esc(sig.id)}${sig.equipo_nombre?' · '+esc(sig.equipo_nombre):''}${sig.ubicacion?' · '+esc(sig.ubicacion):''} · Prioridad ${esc(sig.prioridad||'–')}</p><div class="hx-acts"><button type="button" class="hx-b" data-ot-start="${esc(sig.id)}">Iniciar</button><button type="button" class="hx-b ghost" data-ot="${esc(sig.id)}">Ver detalle</button></div></section>`:''}
+    <div class="hx-kpis" style="--n:3">${kpi('Asignadas a mí',asignadas)}${kpi('En progreso',prog)}${kpi('Para hoy',hoy)}</div>
+    <div class="hx-btns"><button type="button" class="hx-b" data-hm-go="bitacoras">Registrar bitácora</button><button type="button" class="hx-b" data-hm-go="herramientas">Pedir herramienta (vale)</button></div>
+    <div class="hx-two">${card('Mis órdenes','Ver todas','ordenes',lista.slice(0,5).map(o=>ordRow(o)).join('')||vacio('Sin órdenes asignadas.'))}${card('Herramienta a mi cargo','Ver vales','herramientas',loadingVales?vacio('Cargando vales…'):(mv.slice(0,5).map(valeRow).join('')||vacio('Sin herramienta a tu cargo.')))}</div>`;
   } else {
     const porAsignar = open.filter(o=>!o.tecnico_id).sort(orden), carga = {};
     open.forEach(o=>{ if(o.tecnico_nombre) carga[o.tecnico_nombre]=(carga[o.tecnico_nombre]||0)+1; });
     const filas = Object.entries(carga).sort((a,b)=>b[1]-a[1]).slice(0,8), max = filas[0]?.[1]||1;
     const porRev = valesAbiertos().filter(v=>['Solicitado','Pendiente por faltantes'].includes(v.status));
-    html = `${head}<div class="hm-kpis four">${kpi('Abiertas',open.length)}${kpi('Urgentes',open.filter(urg).length,'red')}${kpi('Vencidas',open.filter(venc).length,'red')}${kpi('Sin asignar',porAsignar.length)}</div>
-    
-    <div class="hm-two">${card('Por asignar','Ver todas','ordenes',porAsignar.slice(0,5).map(o=>ordRow(o,`<button type="button" class="hm-btn" data-ot="${esc(o.id)}">Asignar</button>`)).join('')||vacio('Todo está asignado.'))}
-    <div class="hm-col">${card('Carga por técnico','', '',filas.map(([n,c])=>`<div class="hm-carga"><span>${esc(n)}</span><i><u style="width:${Math.round(c/max*100)}%"></u></i><b>${c}</b></div>`).join('')||vacio('Sin órdenes asignadas.'))}
-    ${card('Vales por revisar','Ver vales','herramientas',loadingVales?vacio('Cargando vales…'):(porRev.slice(0,4).map(valeRow).join('')||vacio('Sin vales por revisar.')))}</div></div>`;
+    html = `${head}<div class="hx-kpis" style="--n:4">${kpi('Abiertas',open.length)}${kpi('Urgentes',open.filter(urg).length,'red')}${kpi('Vencidas',open.filter(venc).length,'red')}${kpi('Sin asignar',porAsignar.length)}</div>
+    <div class="hx-btns"><button type="button" class="hx-b dark" data-hm-new="1">Crear orden de trabajo</button><button type="button" class="hx-b" data-hm-go="cal-tecnico">Ver calendario</button></div>
+    ${card('Por asignar','Ver todas','ordenes',porAsignar.slice(0,5).map(o=>ordRow(o,`<button type="button" class="hx-b sm" data-ot="${esc(o.id)}">Asignar</button>`)).join('')||vacio('Todo está asignado.'))}
+    <div class="hx-two">${card('Carga por técnico','','',filas.map(([n,c])=>`<div class="hx-carga"><div><span>${esc(n)}</span><span>${c} ${c===1?'orden':'órdenes'}</span></div><i><u style="width:${Math.round(c/max*100)}%"></u></i></div>`).join('')||vacio('Sin órdenes asignadas.'))}
+    ${card('Vales por revisar','Ver vales','herramientas',loadingVales?vacio('Cargando vales…'):(porRev.slice(0,4).map(valeRow).join('')||vacio('Sin vales por revisar.')))}</div>`;
   }
+  html = `<div class="hx">${html}</div>`;
   home.innerHTML = html;
 }
 function showHome(){
