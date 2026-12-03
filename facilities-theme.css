@@ -211,3 +211,19 @@ body.sm-on #tab-dashboard .kpi-card::before{display:none}
 .fdy-tabla td:last-child{white-space:nowrap}
 @media(max-width:1500px){.fdy-tabla th:nth-child(4),.fdy-tabla td:nth-child(4){display:none}}
 @media(max-width:1250px){.fdy-tabla th:nth-child(3),.fdy-tabla td:nth-child(3){display:none}}
+
+/* ── Dashboard rehecho: una sola fila de tarjetas (la segunda repetía datos) ── */
+body.sm-on #tab-dashboard .kpi-grid{display:none!important}
+body.sm-on #tab-dashboard .priority-card{align-items:flex-start;text-align:left;gap:6px;justify-content:flex-start}
+body.sm-on #tab-dashboard .priority-label{display:flex;align-items:center;gap:8px;font-size:13px;color:#6b6b68}
+body.sm-on #tab-dashboard .priority-value{font-size:38px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+body.sm-on #tab-dashboard .priority-hint{font-size:12px;color:#6b6b68}
+body.sm-on #tab-dashboard .priority-card.danger .priority-value{color:#a52a1d}
+body.sm-on #tab-dashboard .priority-card.warning .priority-value{color:#7a5000}
+body.sm-on #tab-dashboard .action-head{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--gap);margin-bottom:var(--gap)}
+body.sm-on #tab-dashboard .action-title{margin:2px 0;font-size:28px;font-weight:800;letter-spacing:-.03em}
+body.sm-on #tab-dashboard .action-eyebrow{font-size:13px;color:#6b6b68}
+body.sm-on #tab-dashboard .action-sub{font-size:13px;color:#6b6b68}
+body.sm-on #tab-dashboard .action-buttons{display:flex;gap:10px}
+/* iPad: dos columnas iguales en el Dashboard y el menú con el mismo ancho */
+@media(max-width:1180px){body.sm-on #tab-dashboard .two-col{grid-template-columns:minmax(0,1fr)}}
