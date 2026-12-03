@@ -85,12 +85,6 @@ html.fdy-det-open{overflow:hidden}
 .fdy-leyenda i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
 .ot-card .fdy-avance{margin-top:8px}
 
-/* ── Íconos del menú más delgados ──
-   El ícono es una fuente de un solo grosor: se adelgaza pintando un contorno del color del fondo. */
-.sm-item{--ico-bg:#fff}
-.sm-item.active{--ico-bg:var(--soft)}
-#sm-side .sm-item:hover:not(.active){--ico-bg:var(--bg3)}
-.sm-item i.ti{-webkit-text-stroke:.55px var(--ico-bg);paint-order:stroke fill}
 .sm-more-toggle{color:#6b6b68}.sm-more-toggle .sm-chev{margin-left:auto;font-size:16px}
 .sm-more-group{display:flex;flex-direction:column;gap:2px;padding-left:10px;margin-left:14px;border-left:2px solid #e6e6e3}
 
@@ -137,3 +131,83 @@ html.fdy-det-open{overflow:hidden}
 .hm-carga i{display:block;height:8px;border-radius:4px;background:#e6e6e3;overflow:hidden}.hm-carga u{display:block;height:100%;background:#141414}.hm-carga b{text-align:right}
 @media(max-width:900px){.hm-two{grid-template-columns:1fr}.hm-kpis.four{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:640px){.hm-actions{grid-template-columns:1fr}.hm-kpis{gap:8px}.hm-kpi{padding:12px}.hm-kpi b{font-size:28px}.hm-title{font-size:28px}}
+
+/* ═════════ SISTEMA DE DISEÑO · simetría ═════════
+   Una sola medida para toda la app: separación 16px, relleno de tarjeta 20px, radio 14px. */
+:root{--gap:16px;--padc:20px;--rad:14px;--bd:#e1e1de}
+.main{max-width:1240px;padding:28px 28px 40px}
+@media(max-width:1023px){.main{padding:20px 16px 96px}}
+@media(max-width:620px){:root{--gap:12px;--padc:16px}.main{padding:16px 12px 96px}}
+
+/* menú lateral: la marca cabe y el usuario no tapa las opciones */
+.sm-brand{flex-wrap:nowrap;min-width:0;padding:6px 8px 18px}
+.sm-brand img{height:22px;flex-shrink:1;min-width:0}
+.sm-brand span{font-size:9px;padding:3px 7px;white-space:nowrap;flex-shrink:0}
+.sm-user{position:static;margin-top:auto;padding-top:16px;flex-shrink:0}
+#sm-side{padding-bottom:12px!important}
+/* el logo del menú reemplaza al del encabezado en escritorio */
+@media(min-width:1024px){body.sm-on .header-left img{display:none!important}body.sm-on .header-left{gap:0}}
+
+/* tarjetas, encabezados y KPI con las mismas medidas */
+body.sm-on .card{padding:var(--padc)!important;border:1px solid var(--bd)!important;border-radius:var(--rad)!important;box-shadow:none!important}
+body.sm-on .card-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:var(--gap)!important;min-height:40px}
+body.sm-on .card-title{font-size:17px!important;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+body.sm-on .kpi-grid,body.sm-on .priority-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap);margin-bottom:var(--gap)}
+body.sm-on .kpi-card,body.sm-on .priority-card{padding:var(--padc)!important;border:1px solid var(--bd)!important;border-radius:var(--rad)!important;background:#fff;min-height:112px;display:flex;flex-direction:column;justify-content:space-between}
+body.sm-on .kpi-grid{border:0!important}
+body.sm-on .two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--gap);align-items:stretch}
+@media(max-width:1023px){body.sm-on .kpi-grid,body.sm-on .priority-strip{grid-template-columns:repeat(2,minmax(0,1fr))}body.sm-on .two-col{grid-template-columns:1fr}}
+
+/* tablas */
+body.sm-on table th{padding:12px 14px;font-size:11px;letter-spacing:.06em;white-space:nowrap}
+body.sm-on table td{padding:14px;font-size:13px;vertical-align:middle}
+body.sm-on table tbody tr:hover{background:#f6f6f4}
+/* botones y campos con la misma altura */
+body.sm-on .btn-sm,body.sm-on .btn{min-height:40px;border-radius:10px;font-size:13px;font-weight:700}
+body.sm-on input:not([type=checkbox]):not([type=radio]):not([type=range]),body.sm-on select,body.sm-on textarea{border-radius:10px;border:1px solid #cfcfca;font-family:inherit}
+body.sm-on input:not([type=checkbox]):not([type=radio]):not([type=range]),body.sm-on select{min-height:42px}
+body.sm-on .modal{border-radius:16px!important;padding:24px}
+
+/* Inicio por rol: la misma cuadrícula en accesos, KPI y listas */
+.hm-title{margin:0 0 var(--gap)}
+.hm-actions,.hm-two{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--gap)!important}
+.hm-kpis{gap:var(--gap)!important}
+.hm-actions,.hm-kpis,.hm-next{margin-bottom:var(--gap)!important}
+.hm-two{align-items:stretch!important}
+.hm-col{display:grid;gap:var(--gap);align-content:start}
+.hm-card,.hm-kpi,.hm-big,.hm-next{border-radius:var(--rad);padding:var(--padc)}
+.hm-card,.hm-kpi{border-color:var(--bd)}
+.hm-kpi{min-height:112px;display:flex;flex-direction:column;justify-content:space-between}
+.hm-big{min-height:96px}
+@media(max-width:900px){.hm-actions,.hm-two{grid-template-columns:1fr!important}}
+#sm-home .hm-title{margin:2px 0 var(--gap)}
+#sm-home .hm-eyebrow{margin:0}
+.hm-col{grid-template-rows:auto 1fr}
+.hm-col>.hm-card:last-child{align-self:stretch}
+.hm-col>.hm-card:only-child{align-self:start}
+
+/* ── Mini-tarjetas de resumen: todas iguales ── */
+body.sm-on #tab-reportes #rpt-kpis,body.sm-on #tab-compras [style*="repeat(3,1fr);gap:10px"],body.sm-on #tab-proyectos [style*="repeat(4,1fr);gap:10px"],body.sm-on #tab-analisis [style*="repeat(4,1fr);gap:1px"],body.sm-on .inv-kpis{display:grid!important;gap:var(--gap)!important;border:0!important;border-radius:0!important;overflow:visible!important;margin-bottom:var(--gap)!important;background:none!important}
+body.sm-on #tab-reportes #rpt-kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+body.sm-on .inv-kpis,body.sm-on #tab-compras [style*="repeat(3,1fr);gap:10px"]{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+body.sm-on #tab-reportes #rpt-kpis>div,body.sm-on #tab-compras [style*="repeat(3,1fr);gap:10px"]>div,body.sm-on #tab-proyectos [style*="repeat(4,1fr);gap:10px"]>div,body.sm-on #tab-analisis [style*="repeat(4,1fr);gap:1px"]>div,body.sm-on .inv-kpi{background:#fff!important;border:1px solid var(--bd)!important;border-radius:var(--rad)!important;padding:var(--padc)!important;min-height:96px;box-shadow:none!important}
+@media(max-width:700px){body.sm-on #tab-reportes #rpt-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+/* ── Encabezados de página y filtros iguales en todas las pestañas ── */
+body.sm-on .ht-heading,body.sm-on #tab-checklist>h2,body.sm-on #tab-checklist>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:var(--gap)}
+body.sm-on .ht-heading h2,body.sm-on #tab-checklist h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+body.sm-on .ht-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap);margin:0 0 var(--gap)}
+body.sm-on .ht-stats>div{background:#fff;border:1px solid var(--bd);border-radius:var(--rad);padding:var(--padc);font-size:13px;color:#6b6b68}
+body.sm-on .ht-stats b{display:block;font-size:30px;color:#141414;letter-spacing:-.02em}
+body.sm-on .inv-controls,body.sm-on .card-header>div[style*="display:flex"]{gap:10px!important;align-items:center}
+body.sm-on .card-header select,body.sm-on .card-header input,body.sm-on .inv-controls select,body.sm-on .inv-controls input{min-height:40px!important;padding:0 12px!important;font-size:13px!important;border-radius:10px!important;border:1px solid #cfcfca!important;background:#fff!important}
+
+/* ── Dashboard y Órdenes: nada se corta a la derecha ── */
+body.sm-on #tab-dashboard .two-col{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+body.sm-on #tab-dashboard .priority-strip,body.sm-on #tab-dashboard .kpi-grid{margin-bottom:var(--gap)}
+body.sm-on #tab-dashboard .kpi-card::before{display:none}
+.ot-table-wrap,.fdy-tabla,.table-wrap{overflow-x:auto}
+.fdy-tabla table{min-width:0}
+.fdy-tabla td:last-child{white-space:nowrap}
+@media(max-width:1500px){.fdy-tabla th:nth-child(4),.fdy-tabla td:nth-child(4){display:none}}
+@media(max-width:1250px){.fdy-tabla th:nth-child(3),.fdy-tabla td:nth-child(3){display:none}}
