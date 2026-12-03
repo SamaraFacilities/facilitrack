@@ -56,10 +56,10 @@ function renderNav(){
   side.setAttribute('aria-label','Secciones');
   // Menú por rol como en el diseño: pocas opciones a la vista y el resto en "Más opciones".
   const SIDE = {
-    supervisor_zona:[['inicio','Inicio'],['ordenes','Órdenes'],['herramientas','Herramientas']],
-    tecnico:[['inicio','Inicio'],['ordenes','Órdenes'],['equipos','Equipos'],['bitacoras','Bitácoras']],
+    supervisor_zona:[['inicio','Inicio'],['ordenes','Mis órdenes'],['herramientas','Mis vales']],
+    tecnico:[['inicio','Inicio'],['ordenes','Mis órdenes'],['herramientas','Herramientas'],['bitacoras','Bitácoras']],
     admin:[['inicio','Inicio'],['ordenes','Órdenes'],['herramientas','Herramientas'],['equipos','Equipos'],['bitacoras','Bitácoras']],
-    supervisor:[['inicio','Inicio'],['ordenes','Órdenes'],['herramientas','Herramientas'],['equipos','Equipos'],['bitacoras','Bitácoras']]
+    supervisor:[['inicio','Inicio'],['ordenes','Órdenes'],['cal-tecnico','Calendario'],['equipos','Equipos'],['tecnicos','Técnicos']]
   };
   const plan = SIDE[role()];
   let principal, resto;
@@ -68,6 +68,7 @@ function renderNav(){
     plan.forEach(([k,label,alt]) => {
       const it = all.find(i=>i.key===k) || (alt && all.find(i=>i.key===alt));
       if(it && !used.has(it.key)){ used.add(it.key); principal.push(label ? {...it,label} : it); }
+      else if(!it && !used.has(k)){ used.add(k); principal.push({key:k,label}); }
     });
     resto = all.filter(i=>!used.has(i.key));
   } else {
@@ -100,6 +101,7 @@ function go(key){
   window._equipmentDeepLinkActive = false;
   if(key!=='aguas-grises') window._agDeepLinkActive = false;
   if(key==='inicio'){ showHome(); return; }
+  if(key==='tecnicos'){ mostrarTecnicos(); return; }
   const original = document.getElementById('nav-'+key);
   if(original) original.click();                       // conserva las acciones propias de cada rol
   else { window.setTab(key); if(key==='escaner') window.startScanner(); }
@@ -179,8 +181,10 @@ const tonoDe = t => ({'En progreso':'blue','Entregado':'blue','Asignada':'blue',
 const pill = t => { const c = TONO[tonoDe(t)]; return `<span class="hx-pill" style="background:${c[0]};color:${c[1]}"><i style="background:${c[2]}"></i>${esc(t)}</span>`; };
 const tit = o => esc(o.descripcion||o.equipo_nombre||'Sin descripción');
 const estadoTxt = o => o.estado==='Bloqueada'?'En espera':(o.estado||'');
-const ordRow = (o,btn) => `<div class="hx-row" data-ot="${esc(o.id)}"><span class="hx-txt"><small>OT-${esc(o.id)} · ${o.estado==='Urgente'||o.prioridad==='Urgente'?'<em>URGENTE</em>':esc(o.prioridad||'')}</small><strong>${tit(o)}</strong></span>${btn||pill(estadoTxt(o))}</div>`;
-const valeRow = v => `<div class="hx-row"><span class="hx-txt"><small>VH-${esc(v.folio)}</small><strong>${esc(v.purpose||v.area||'Vale')}</strong></span>${pill(v.status)}</div>`;
+const folioDe = o => window.folioDe ? window.folioDe(o) : ('OT-'+o.id);
+const valeTxt = v => window.valeVisible ? window.valeVisible(v.status) : (v.status||'');
+const ordRow = (o,btn) => `<div class="hx-row" data-ot="${esc(o.id)}"><span class="hx-txt"><small>${esc(folioDe(o))} · ${o.estado==='Urgente'||o.prioridad==='Urgente'?'<em>URGENTE</em>':esc(o.prioridad||'')}</small><strong>${tit(o)}</strong></span>${btn||pill(estadoTxt(o))}</div>`;
+const valeRow = v => `<div class="hx-row"><span class="hx-txt"><small>VH-${esc(v.folio)}</small><strong>${esc(v.purpose||v.area||'Vale')}</strong></span>${pill(valeTxt(v))}</div>`;
 const card = (t,link,go,body) => `<section class="hx-card"><header><h3>${t}</h3>${link?`<button type="button" data-hm-go="${go}">${link}</button>`:''}</header>${body}</section>`;
 const kpi = (l,n,cls='') => `<div class="hx-kpi ${cls}"><span>${l}</span><b>${n}</b></div>`;
 const vacio = t => `<p class="hx-empty">${t}</p>`;
@@ -207,15 +211,17 @@ function renderHome(){
   } else if(r==='tecnico'){
     const lista = [...open].sort(orden), sig = lista.find(o=>canStart(o)) || lista[0];
     const asignadas = open.filter(o=>o.tecnico_id===window.curUser?.id).length, prog = open.filter(o=>o.estado==='En progreso').length, hoy = open.filter(o=>day(o.fecha_programada)===now).length;
-    html = `${head}${sig?`<section class="hx-next"><small>SIGUIENTE ORDEN</small><h2>${tit(sig)}</h2><p>#${esc(sig.id)}${sig.equipo_nombre?' · '+esc(sig.equipo_nombre):''}${sig.ubicacion?' · '+esc(sig.ubicacion):''} · Prioridad ${esc(sig.prioridad||'–')}</p><div class="hx-acts"><button type="button" class="hx-b" data-ot-start="${esc(sig.id)}">Iniciar</button><button type="button" class="hx-b ghost" data-ot="${esc(sig.id)}">Ver detalle</button></div></section>`:''}
+    const cargo = misVales();
+    html = `${head}${sig?`<section class="hx-next"><small>SIGUIENTE ORDEN</small><h2>${tit(sig)}</h2><p>${esc(folioDe(sig))}${sig.equipo_nombre?' · '+esc(sig.equipo_nombre):''} · Planta ${esc(sig.planta||'2')} · Prioridad ${esc(sig.prioridad||'–')}</p><div class="hx-acts"><button type="button" class="hx-b" data-ot-start="${esc(sig.id)}">Iniciar</button><button type="button" class="hx-b ghost" data-ot="${esc(sig.id)}">Ver detalle</button></div></section>`:''}
     <div class="hx-kpis" style="--n:3">${kpi('Asignadas a mí',asignadas)}${kpi('En progreso',prog)}${kpi('Para hoy',hoy)}</div>
-    <div class="hx-btns"><button type="button" class="hx-b" data-hm-go="bitacoras">Registrar bitácora</button></div>
-    <div class="hx-two">${card('Mis órdenes','Ver todas','ordenes',lista.slice(0,5).map(o=>ordRow(o)).join('')||vacio('Sin órdenes asignadas.'))}${card('Equipos','Ver equipos','equipos',vacio('Consulta la máquina, su grupo y las horas de uso.'))}</div>`;
+    <div class="hx-btns"><button type="button" class="hx-b" data-hm-go="bitacoras">Registrar bitácora</button><button type="button" class="hx-b" data-hm-go="herramientas">Pedir herramienta (vale)</button></div>
+    <div class="hx-two">${card('Mis órdenes','Ver todas','ordenes',lista.slice(0,5).map(o=>ordRow(o)).join('')||vacio('Sin órdenes asignadas.'))}${card('Herramienta a mi cargo','Ver vales','herramientas',loadingVales?vacio('Cargando vales…'):(cargo.slice(0,4).map(valeRow).join('')||vacio('Sin herramienta a tu cargo.')))}</div>`;
   } else if(r==='admin'){
     const nombre = (window.curProf?.nombre||'').split(' ')[0]||'';
     const fecha = new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
     const lista = [...open].sort(orden);
-    html = `<div class="ds-topbar"><div><p class="ds-date">${esc(fecha.charAt(0).toUpperCase()+fecha.slice(1))}</p><h1 class="ds-hola">Hola, ${esc(nombre)}</h1></div>
+    const aviso = window.espejoListo===false ? `<p class="ds-aviso">Para el folio OT-26Q4, el historial y los comentarios, corre database/espejo-diseno.sql después de access-and-tpm.sql.</p>` : '';
+    html = `${aviso}<div class="ds-topbar"><div><p class="ds-date">${esc(fecha.charAt(0).toUpperCase()+fecha.slice(1))}</p><h1 class="ds-hola">Hola, ${esc(nombre)}</h1></div>
     <div class="ds-actions"><button type="button" class="ds-pill dark" data-hm-go="herramientas">Nuevo vale de herramienta</button><button type="button" class="ds-pill" data-hm-new="1">Crear orden de trabajo</button></div></div>
     <div class="ds-kpis">${kpi('Órdenes abiertas',open.length)}${kpi('Urgentes',open.filter(urg).length,'red')}${kpi('Vencidas',open.filter(venc).length,'red')}${kpi('Vales activos',loadingVales?'–':valesAbiertos().length)}</div>
     <div class="ds-cols">${card('Órdenes recientes','Ver todas','ordenes',lista.slice(0,4).map(o=>ordRow(o)).join('')||vacio('Sin órdenes abiertas.'))}${card('Vales de herramienta','Ver mis vales','herramientas',loadingVales?vacio('Cargando vales…'):(valesAbiertos().slice(0,4).map(valeRow).join('')||vacio('Sin vales activos.')))}</div>`;
@@ -232,6 +238,19 @@ function renderHome(){
   }
   html = `<div class="hx">${html}</div>`;
   home.innerHTML = html;
+}
+function mostrarTecnicos(){
+  current = 'tecnicos';
+  const home = document.getElementById('sm-home');
+  $$('#app [id^="tab-"]:not([id^="tab-btn"])').forEach(el=>{ if(el.parentElement?.classList.contains('main')){ el.classList.remove('panel-visible'); el.classList.add('panel-hidden'); } });
+  home.style.display = '';
+  const open = myOTs().filter(o=>!CLOSED.includes(o.estado));
+  const carga = {};
+  open.forEach(o=>{ if(o.tecnico_nombre) carga[o.tecnico_nombre]=(carga[o.tecnico_nombre]||0)+1; });
+  const filas = Object.entries(carga).sort((a,b)=>b[1]-a[1]);
+  const max = filas[0]?.[1]||1;
+  home.innerHTML = `<div class="hx"><h1 class="ds-hola">Técnicos</h1>${card('Carga por técnico','','',filas.map(([n,c])=>`<div class="hx-carga"><div><span>${esc(n)}</span><span>${c} ${c===1?'orden':'órdenes'}</span></div><i><u style="width:${Math.round(c/max*100)}%"></u></i></div>`).join('')||vacio('Sin órdenes asignadas.'))}</div>`;
+  renderNav();
 }
 function showHome(){
   current = 'inicio';
@@ -320,9 +339,11 @@ document.addEventListener('click', e => {
   if(hm){
     if(hm.dataset.hmGo) go(hm.dataset.hmGo);
     else if(hm.dataset.hmNew) window.openNuevaOT();
-    else if(hm.dataset.otStart){ const o=(window.allOTs||[]).find(x=>String(x.id)===hm.dataset.otStart); if(o) window.iniciarOTDesdeOrdenes(o.id); }
+    else if(hm.dataset.otStart){ const o=(window.allOTs||[]).find(x=>String(x.id)===hm.dataset.otStart); if(o && window.iniciarOrdenDiseno) window.iniciarOrdenDiseno(o); else if(o) window.fdyDetalleOT?.(o.id); }
     return;
   }
+  const fila = e.target.closest('#sm-home [data-ot]');
+  if(fila && !e.target.closest('button')){ window.fdyDetalleOT?.(fila.dataset.ot); return; }
   const home = e.target.closest('#sm-home button'); if(!home) return;
   const {filter:f,home:action,ot} = home.dataset;
   if(f){ filter=f; renderHome(); }

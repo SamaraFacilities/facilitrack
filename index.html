@@ -1177,7 +1177,7 @@ tr:hover td { background: var(--bg3) !important; }
           <div class="card-title"><i class="ti ti-clipboard-list"></i> Órdenes activas</div>
           <div style="display:flex;gap:8px;">
             <select id="f-est-fil" style="border:1px solid #ddd;border-radius:3px;padding:5px 10px;font-size:12px;background:#fff;color:#111;outline:none;" onchange="renderOrdenes()">
-              <option value="">Activas</option><option>Por aprobar</option><option>Pendiente</option><option>En progreso</option><option>Urgente</option><option>Bloqueada</option><option>Completada</option><option>Cancelada</option><option value="__vencidas">Vencidas</option>
+              <option value="">Por atender</option><option value="__todas">Todas</option><option>Por aprobar</option><option>Pendiente</option><option>En progreso</option><option>Urgente</option><option value="Bloqueada">En espera</option><option>Completada</option><option>Cancelada</option><option value="__vencidas">Vencidas</option>
             </select>
             <select id="f-rango-fil" aria-label="Rango de programación" style="border:1px solid #ddd;border-radius:3px;padding:5px 10px;font-size:12px;background:#fff;color:#111;outline:none;" onchange="renderOrdenes()">
               <option value="30">Próximos 30 días</option><option value="90" selected>Próximos 90 días</option><option value="180">Próximos 6 meses</option><option value="all">Todas las fechas</option>
@@ -1797,6 +1797,8 @@ tr:hover td { background: var(--bg3) !important; }
       <div class="form-group"><label>Prioridad</label><select id="f-pri"><option>Urgente</option><option>Alta</option><option>Media</option><option>Baja</option></select></div>
       <div class="form-group" id="grp-fecha-prog" style="display:none;"><label>Fecha Programada</label><input type="date" id="f-fecha"></div>
       <div class="form-group" id="group-tec"><label>Asignar a técnico</label><select id="f-tec"></select></div>
+      <div class="form-group"><label>Departamento</label><input id="f-depto" value="Mantenimiento"></div>
+      <div class="form-group"><label>Planta</label><select id="f-planta"><option>1</option><option selected>2</option></select></div>
       <div class="form-group" style="grid-column:1/-1;"><label>Descripción</label><textarea id="f-desc" placeholder="Describe el problema o la solicitud de servicio..."></textarea></div>
     </div>
     <div id="grp-ubicacion" class="form-group" style="grid-column:1/-1;display:none;"><label>Ubicación / Área</label><input type="text" id="f-ubicacion" placeholder="Ej: Oficina 3B, pasillo norte..."></div>
@@ -2578,7 +2580,7 @@ let otActual=null;   // OT seleccionada para el checklist
 function toast(msg,dur=3500){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),dur);}
 function ini(n){return(n||'??').split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();}
 function fmt(ts){if(!ts)return'–';const d=new Date(ts);return d.toLocaleDateString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}
-function badge(e){const m={'Urgente':'badge-red','Bloqueada':'badge-gray','Por aprobar':'badge-amber','En progreso':'badge-blue','Pendiente':'badge-amber','Completada':'badge-green','Cancelada':'badge-gray','Operativo':'badge-green','En mantenimiento':'badge-amber','Fuera de servicio':'badge-red','Alta':'badge-red','Media':'badge-gray','Baja':'badge-gray','Correctivo':'badge-red','Preventivo':'badge-blue','Predictivo':'badge-purple','Inspección':'badge-blue'};const dots={'badge-red':'#b3261e','badge-amber':'#e08a00','badge-blue':'#2563eb','badge-green':'#1f8a4c','badge-gray':'#85857f','badge-purple':'#6b3fa0'};const cls=m[e]||'badge-gray';const label=e==='Bloqueada'?'En espera':e;return`<span class="badge ${cls}"><i style="background:${dots[cls]||'#8a8a86'}"></i>${label}</span>`;}
+function badge(e){const m={'Urgente':'badge-red','Bloqueada':'badge-gray','En espera':'badge-gray','Por aprobar':'badge-amber','En progreso':'badge-blue','Pendiente':'badge-amber','Completada':'badge-green','Cancelada':'badge-gray','Operativo':'badge-green','En mantenimiento':'badge-amber','Fuera de servicio':'badge-red','Alta':'badge-red','Media':'badge-gray','Baja':'badge-gray','Correctivo':'badge-red','Preventivo':'badge-blue','Predictivo':'badge-purple','Inspección':'badge-blue'};const dots={'badge-red':'#b3261e','badge-amber':'#e08a00','badge-blue':'#2563eb','badge-green':'#1f8a4c','badge-gray':'#85857f','badge-purple':'#6b3fa0'};const cls=m[e]||'badge-gray';const label=(e==='Bloqueada'||e==='En espera')?'En espera':e;return`<span class="badge ${cls}"><i style="background:${dots[cls]||'#8a8a86'}"></i>${label}</span>`;}
 function otAbierta(o){return o&&!['Completada','Cancelada'].includes(o.estado);}
 const TAB_POR_ROL={
   admin:['escaner','dashboard','programar','proyectos','pendientes','ordenes','checklist','equipos','tecnicos','estatus','bitacoras','reportes','cal-tecnico','inventario','compras','analisis','configuracion','herramientas'],
@@ -3573,7 +3575,7 @@ function limitesSemana(ref){
   const domingo=new Date(lunes); domingo.setDate(lunes.getDate()+6); domingo.setHours(23,59,59,999);
   return [lunes,domingo];
 }
-const PESO_ESTADO_SEM={Urgente:0,Bloqueada:1,'Por aprobar':2,Pendiente:2,Recibida:2,Aprobada:3,'En progreso':3,Completada:4,Cancelada:9};
+const PESO_ESTADO_SEM={Urgente:0,Bloqueada:1,'En espera':1,'Por aprobar':2,Pendiente:2,Recibida:2,Aprobada:3,'En progreso':3,Completada:4,Cancelada:9};
 function renderDash(){
   if(!document.getElementById('k-urg')) return;
   if(typeof renderAGDashboardWidget==='function'){
@@ -3674,8 +3676,13 @@ function renderOrdenes(){
   const wrapEl=document.getElementById('ots-wrap');
   if(!wrapEl) return;
   const f=filEl?filEl.value:'';
-  let lista=f==='__vencidas'?allOTs.filter(o=>otVencida(o)&&o.estado!=='Cancelada'):(f?allOTs.filter(o=>o.estado===f):allOTs.filter(o=>o.estado!=='Cancelada'));
+  const mismo=o=>f==='Bloqueada'?(o.estado==='Bloqueada'||o.estado==='En espera'):o.estado===f;
+  let lista=f==='__vencidas'?allOTs.filter(o=>otVencida(o)&&o.estado!=='Cancelada')
+    :f==='__todas'?allOTs.filter(o=>o.estado!=='Cancelada')
+    :f?allOTs.filter(mismo)
+    :allOTs.filter(o=>o.estado!=='Cancelada'&&o.estado!=='Completada');
   lista=otsPorRol(lista);
+  if(window._filtroPlanta) lista=lista.filter(o=>String(o.planta||'2')===String(window._filtroPlanta));
   const rango=rangoEl?rangoEl.value:'90';
   if(rango!=='all'){
     const limite=new Date(); limite.setHours(23,59,59,999); limite.setDate(limite.getDate()+Number(rango));
@@ -3692,30 +3699,47 @@ function renderOrdenes(){
     return (fa?.getTime()||0)-(fb?.getTime()||0);
   });
   renderResumenOT();
-  document.getElementById('ots-wrap').innerHTML=lista.length?`<div class="fdy-tabla" style="overflow-x:auto;"><table><thead><tr><th>ID</th><th>Equipo</th><th>Programado</th><th>Descripción</th><th>Prioridad</th><th>Avance</th><th>Estado</th><th>Técnico</th><th></th></tr></thead><tbody>${lista.map(o=>`<tr class="fdy-fila" onclick="fdyDetalleOT(${o.id})">
-    <td style="font-size:13px;font-weight:700;color:#1a1a18;">OT-${o.id}</td>
-    <td><strong style="font-weight:600;">${fdyEsc(o.equipo_nombre||'–')}</strong></td>
-    <td style="font-size:12px;${otVencida(o)?'color:var(--red-txt);font-weight:700;':'color:var(--txt2);'}">${fdyFechaOT(o)}</td>
-    <td style="font-size:12px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${fdyEsc(o.descripcion||'–')}</td>
-    <td>${badge(o.prioridad)}</td><td>${barraAvanceOT(o)}</td><td>${badge(o.estado)}</td>
-    <td><span class="tech-av" title="${fdyEsc(o.tecnico_nombre||'')}">${ini(o.tecnico_nombre)}</span></td>
-    <td style="display:flex;gap:4px;" onclick="event.stopPropagation()">${accionesOT(o)}</td>
-  </tr>`).join('')}</tbody></table></div>
-  <div class="fdy-cards">${lista.map(o=>`<div class="fdy-card" onclick="fdyDetalleOT(${o.id})">
-    <div class="fdy-card-top"><span>OT-${o.id} · ${o.prioridad==='Urgente'?'<em style="color:#b3261e;font-style:normal">URGENTE</em>':fdyEsc(o.prioridad||'')}</span>${badge(o.estado)}</div>
-    <strong>${fdyEsc(o.descripcion||o.equipo_nombre||'–')}</strong>
-    <small>${fdyEsc(o.tecnico_nombre||'Sin asignar')}${o.equipo_nombre?' · '+fdyEsc(o.equipo_nombre):''}</small>
-    ${barraAvanceOT(o)}
-    <div class="fdy-card-bottom"><span>Fecha límite</span><span style="${otVencida(o)?'color:#b3261e;font-weight:700;':''}">${fdyFechaOT(o)}</span></div>
-    <div onclick="event.stopPropagation()" style="display:flex;gap:4px;justify-content:flex-end">${accionesOT(o)}</div>
-  </div>`).join('')}</div>`:'<div class="empty-state"><i class="ti ti-clipboard"></i>Sin órdenes</div>';
+  const quien=id=>(allProfs||[]).find(p=>p.id===id)?.nombre||'–';
+  const folio=o=>window.folioDe?window.folioDe(o):('OT-'+o.id);
+  const pri=o=>o.prioridad==='Urgente'||o.estado==='Urgente'?'<em style="color:#b3261e;font-style:normal">URGENTE</em>':fdyEsc(o.prioridad||'');
+  const est=o=>badge(window.estadoVisible?window.estadoVisible(o.estado):o.estado);
+  const vista=window._vistaOT||'activas';
+  const tablaLista=`<div class="fdy-tabla ds-solo-d"><table><thead><tr><th>Folio</th><th>Equipo / descripción</th><th>Solicitante</th><th>Planta</th><th>Estado</th><th>Prioridad</th></tr></thead><tbody>${lista.map(o=>`<tr class="fdy-fila" onclick="fdyDetalleOT(${o.id})">
+    <td class="ds-folio-td">${fdyEsc(folio(o))}</td>
+    <td><strong>${fdyEsc(o.descripcion||o.equipo_nombre||'–')}</strong><small>${fdyEsc(o.equipo_nombre||'')}</small></td>
+    <td>${fdyEsc(quien(o.creado_por))}<small>${fdyEsc(o.departamento||'')}</small></td>
+    <td>${fdyEsc(o.planta||'2')}</td>
+    <td>${est(o)}</td>
+    <td>${pri(o)}</td>
+  </tr>`).join('')}</tbody></table></div>`;
+  const tablaActivas=`<div class="fdy-tabla ds-solo-d"><table><thead><tr><th>Folio</th><th>Descripción</th><th>Asignado a</th><th>Avance</th><th>Fecha límite</th><th>Estado</th></tr></thead><tbody>${lista.map(o=>`<tr class="fdy-fila" onclick="fdyDetalleOT(${o.id})">
+    <td class="ds-folio-td">${fdyEsc(folio(o))}<small>${pri(o)}</small></td>
+    <td><strong>${fdyEsc(o.descripcion||'–')}</strong></td>
+    <td>${fdyEsc(o.tecnico_nombre||'Sin asignar')}<small>Planta ${fdyEsc(o.planta||'2')}</small></td>
+    <td>${barraAvanceOT(o)}</td>
+    <td style="${otVencida(o)?'color:#b3261e;font-weight:700;':''}">${fdyLimite(o)}</td>
+    <td>${est(o)}</td>
+  </tr>`).join('')}</tbody></table></div>`;
+  const cards=vista==='lista'
+    ? lista.map(o=>`<div class="fdy-card" onclick="fdyDetalleOT(${o.id})"><div class="fdy-card-top"><span>${fdyEsc(folio(o))}</span>${est(o)}</div><strong>${fdyEsc(o.descripcion||'–')}</strong><small>${fdyEsc(quien(o.creado_por))} · Planta ${fdyEsc(o.planta||'2')} · ${fdyEsc(o.prioridad||'')}</small></div>`).join('')
+    : lista.map(o=>`<div class="fdy-card" onclick="fdyDetalleOT(${o.id})"><div class="fdy-card-top"><span>${fdyEsc(folio(o))} · ${pri(o)}</span>${est(o)}</div><strong>${fdyEsc(o.descripcion||o.equipo_nombre||'–')}</strong><small>${fdyEsc(o.tecnico_nombre||'Sin asignar')} · Planta ${fdyEsc(o.planta||'2')}</small>${barraAvanceOT(o)}<div class="fdy-card-bottom"><span>Fecha límite</span><span style="${otVencida(o)?'color:#b3261e;font-weight:700;':''}">${fdyLimite(o)}</span></div></div>`).join('');
+  document.getElementById('ots-wrap').innerHTML=lista.length?`${vista==='lista'?tablaLista:tablaActivas}<div class="fdy-cards ds-solo-m">${cards}</div><p class="ds-cuenta">Mostrando ${lista.length} de ${lista.length}</p>`:'<div class="empty-state"><i class="ti ti-clipboard"></i>Sin órdenes</div>';
 }
 
 /* ── Órdenes activas: avance, resumen y filtros (tema Facilities) ── */
 const FDY_PASOS=['Creada','Asignada','En progreso','Completada'];
 function fdyEsc(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function fdyFechaOT(o){return o.fecha_programada?new Date(new Date(o.fecha_programada).getTime()+new Date().getTimezoneOffset()*60000).toLocaleDateString('es-MX'):'–';}
-function otPaso(o){if(o.estado==='Completada')return 3;if(['En progreso','Por aprobar','Bloqueada'].includes(o.estado))return 2;return o.tecnico_id?1:0;}
+function fdyLimite(o){
+  if(!o.fecha_programada) return 'Sin fecha';
+  const f=fechaLocalOT(o.fecha_programada); if(!f) return fdyFechaOT(o);
+  const h=new Date(); h.setHours(0,0,0,0);
+  const txt=f.toLocaleDateString('es-MX',{day:'numeric',month:'short'});
+  if(f.getTime()===h.getTime()) return 'Vence hoy';
+  if(f<h) return 'Vencida '+txt;
+  return 'Vence '+txt;
+}
+function otPaso(o){if(o.estado==='Completada')return 3;if(o.estado==='En progreso'||o.estado==='Por aprobar')return 2;return o.tecnico_id?1:0;}
 function otVencida(o){
   if(!otAbierta(o)||!o.fecha_programada)return false;
   const f=fechaLocalOT(o.fecha_programada);if(!f)return false;
@@ -3723,7 +3747,7 @@ function otVencida(o){
 }
 function otColor(o){
   if(o.estado==='Completada')return'var(--green)';
-  if(o.estado==='Urgente'||o.estado==='Bloqueada'||otVencida(o))return'var(--red)';
+  if(o.estado==='Urgente'||otVencida(o))return'var(--red)';
   if(o.estado==='En progreso')return'var(--blue)';
   if(o.estado==='Pendiente'||o.estado==='Por aprobar')return'var(--amber)';
   return'var(--txt3)';
@@ -3740,16 +3764,21 @@ function accionesOT(o){return`
       ${o.estado==='Completada'&&curProf.rol==='admin'?`<button class="btn-sm" onclick="generarYVerPDF(${o.id})" title="Ver PDF" style="color:var(--red-txt);border-color:var(--red-bg);"><i class="ti ti-file-type-pdf"></i></button>`:''}
       ${curProf.rol==='admin'?`<button class="btn-sm btn-danger" onclick="eliminarOT(${o.id})"><i class="ti ti-trash"></i></button>`:''}`;}
 function setFiltroOT(v){const s=document.getElementById('f-est-fil');if(s)s.value=v;renderOrdenes();}
+function setVistaOT(v){window._vistaOT=v;const s=document.getElementById('f-est-fil');if(s)s.value='';renderOrdenes();}
 function renderResumenOT(){
   const el=document.getElementById('ots-resumen');if(!el)return;
   let base=otsPorRol(allOTs).filter(o=>o.estado!=='Cancelada');
   const act=base.filter(o=>o.estado!=='Completada');
   const urg=act.filter(o=>o.estado==='Urgente'),ven=act.filter(otVencida);
   const f=document.getElementById('f-est-fil')?.value||'';
-  const n=e=>base.filter(o=>o.estado===e).length;
-  const chip=(v,l,c,dc,red)=>`<button type="button" class="fdy-chip${f===v?' on':''}${red?' red':''}" aria-pressed="${f===v}" onclick="setFiltroOT('${v}')">${dc?`<i style="background:${dc}"></i>`:''}${l}<b>${c}</b></button>`;
-  el.innerHTML=`<div class="fdy-resumen">${act.length} en curso${urg.length?` · <span class="r">${urg.length} urgente${urg.length>1?'s':''}</span>`:''}${ven.length?` · <span class="r">${ven.length} vencida${ven.length>1?'s':''}</span>`:''}</div>
-  <div class="fdy-chips">${chip('','Todas',base.length)}${chip('Pendiente','Pendiente',n('Pendiente'),'#e08a00')}${chip('En progreso','En progreso',n('En progreso'),'#2563eb')}${chip('Bloqueada','En espera',n('Bloqueada'),'#8a8a86')}${chip('__vencidas','Vencidas',base.filter(otVencida).length,null,true)}${chip('Completada','Completada',n('Completada'),'#1f8a4c')}${chip('Por aprobar','Por aprobar',n('Por aprobar'),'#e08a00')}${chip('Cancelada','Cancelada',otsPorRol(allOTs).filter(o=>o.estado==='Cancelada').length,'#8a8a86')}</div>`;
+  const n=e=>e==='Bloqueada'?base.filter(o=>o.estado==='Bloqueada'||o.estado==='En espera').length:base.filter(o=>o.estado===e).length;
+  const chip=(v,l,c,dc,red)=>`<button type="button" class="fdy-chip${f===v?' on':''}${red?' red':''}" aria-pressed="${f===v}" onclick="setFiltroOT('${v}')">${dc&&f!==v?`<i style="background:${dc}"></i>`:''}${l}<b>${c}</b></button>`;
+  const plantas=['1','2'].map(p=>`<button type="button" class="fdy-chip${window._filtroPlanta===p?' on':''}" onclick="window._filtroPlanta=window._filtroPlanta==='${p}'?'':'${p}';renderOrdenes()">Planta ${p}</button>`).join('');
+  const vista=window._vistaOT||'activas';
+  const cambio=`<div class="ds-vistas"><button type="button" class="${vista==='activas'?'on':''}" onclick="setVistaOT('activas')">Órdenes activas</button><button type="button" class="${vista==='lista'?'on':''}" onclick="setVistaOT('lista')">Lista</button></div>`;
+  el.innerHTML=vista==='lista'
+    ? `${cambio}<h1 class="ds-lista-titulo">Órdenes</h1><div class="fdy-resumen">${base.length} órdenes</div><div class="fdy-chips">${chip('','Por atender',act.length)}${chip('__todas','Todas',base.length)}${chip('Pendiente','Pendiente',n('Pendiente'))}${chip('En progreso','En progreso',n('En progreso'))}${chip('Completada','Completada',n('Completada'))}${plantas}</div>`
+    : `${cambio}<h1 class="ds-lista-titulo">Órdenes activas</h1><div class="fdy-resumen">${act.length} en curso${urg.length?` · <span class="r">${urg.length} urgente${urg.length>1?'s':''}</span>`:''}${ven.length?` · <span class="r">${ven.length} vencida${ven.length>1?'s':''}</span>`:''}</div><div class="fdy-chips">${chip('','Todas',act.length)}${chip('Pendiente','Pendiente',n('Pendiente'),'#e08a00')}${chip('En progreso','En progreso',n('En progreso'),'#2563eb')}${chip('Bloqueada','En espera',n('Bloqueada'),'#85857f')}${chip('__vencidas','Vencidas',ven.length,null,true)}</div>`;
 }
 
 function openNuevaOT(eqIdPre=null,fechaPre=null){
@@ -3777,19 +3806,24 @@ async function crearOT(){
   const tipo=document.getElementById('f-tipo').value;
   const fechaP=document.getElementById('f-fecha').value;
   const desc=document.getElementById('f-desc').value.trim()||'Sin descripción';
+  const depto=(document.getElementById('f-depto')?.value||'').trim()||'Mantenimiento';
+  const planta=document.getElementById('f-planta')?.value||'2';
   // Build equipo display name — use "Servicio General" if no equipo
   const eqNombre = eq ? `${eq.codigo} – ${eq.nombre}` : 'Servicio General';
-  const{error}=await db.from('ordenes_trabajo').insert({
+  const {error,data:creada}=await (window.insertarOT||(async row=>{const r=await db.from('ordenes_trabajo').insert(row).select('id').maybeSingle();return r;}))({
     equipo_id:eq?eq.id:null,
     equipo_nombre:eq?eqNombre:((document.getElementById('f-ubicacion')?.value.trim()||'Servicio General')),
     tipo,prioridad:document.getElementById('f-pri').value,
     estado:document.getElementById('f-pri').value==='Urgente'?'Urgente':'Pendiente',
     tecnico_id:tId||null,tecnico_nombre:tec?tec.nombre:null,
     descripcion:desc,
+    departamento:depto,
+    planta,
     fecha_programada:(tipo==='Preventivo'&&fechaP)?fechaP:null,
     creado_por:curUser.id
   });
   if(error){toast('Error: '+error.message);return;}
+  if(creada?.id && eq && window.copiarMaterialesOT) await window.copiarMaterialesOT(creada.id, eq.id);
   closeM('modal-ot');
   await forceLoadAll();
 
@@ -3822,7 +3856,7 @@ async function crearOT(){
 async function cambiarEst(otId){
   if(!['admin','supervisor'].includes(curProf?.rol)){ toast('Solo admin o supervisor puede cambiar el estado'); return; }
   const ot=allOTs.find(o=>o.id===otId);if(!ot||!otAbierta(ot))return;
-  const estados=['Por aprobar','Pendiente','En progreso','Urgente','Bloqueada'];
+  const estados=['Por aprobar','Pendiente','En progreso','Urgente','En espera'];
   const idx=estados.indexOf(ot.estado);
   const nuevo=estados[(idx<0?0:idx+1)%estados.length];
   await db.from('ordenes_trabajo').update({estado:nuevo}).eq('id',otId);
@@ -3830,8 +3864,9 @@ async function cambiarEst(otId){
 }
 
 async function cancelarOT(otId){
-  if(!['admin','supervisor'].includes(curProf?.rol)){ toast('Sin permiso para cancelar'); return; }
   const ot=allOTs.find(o=>o.id===otId);if(!ot||!otAbierta(ot))return;
+  const zona = curProf?.rol==='supervisor_zona' && ot.creado_por===curUser?.id;
+  if(!['admin','supervisor'].includes(curProf?.rol) && !zona){ toast('Sin permiso para cancelar'); return; }
   const motivo=(prompt('Motivo de la cancelación')||'').trim();
   if(!motivo){ toast('La cancelación necesita un motivo'); return; }
   const payload={estado:'Cancelada',motivo_cancelacion:motivo,cancelada_en:new Date().toISOString()};
@@ -11460,6 +11495,7 @@ function btInitRealtime(){
 </script>
 <script src="aguas-grises.js"></script>
 <script src="herramientas.js"></script>
+<script src="espejo.js"></script>
 <script src="samara-ui.js"></script>
 <script src="facilities-vistas.js"></script>
 </body>
