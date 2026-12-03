@@ -265,3 +265,49 @@ body.sm-on .eq-ipad-card{border-radius:var(--rad);padding:var(--padc);border-col
 body.sm-on .eq-ipad-code{background:#f1f1ef;color:#141414}
 @media(max-width:640px){.eqx-stats{grid-template-columns:1fr 1fr}}
 body.sm-on .eq-ipad-meta>div:last-child:nth-child(odd){grid-column:1/-1}
+
+/* ── Inicio: réplica exacta del diseño (hx-*) ── */
+.hx{display:flex;flex-direction:column;gap:24px;font-family:'Manrope',system-ui,sans-serif;color:#1a1a18}
+.hx-head{display:flex;flex-direction:column;gap:8px;padding:0 4px}
+.hx-eyebrow{margin:0;font-size:14px;color:#5f5f5a}
+.hx-title{margin:0;font-size:36px;line-height:1.12;font-weight:700;letter-spacing:-.02em;color:#1a1a18}
+.hx-next{background:#1a1a18;color:#fff;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.hx-next small{font-size:13px;font-weight:600;letter-spacing:.06em;color:#cfcfcb}
+.hx-next h2{margin:0;font-size:22px;font-weight:700;line-height:1.2;color:#fff}
+.hx-next p{margin:0;font-size:14px;color:#cfcfcb}
+.hx-acts{display:flex;gap:10px;flex-wrap:wrap}
+.hx-b{height:48px;padding:0 20px;border-radius:10px;border:1.5px solid #cfcfcb;background:#fff;color:#1a1a18;font:600 16px 'Manrope',sans-serif;cursor:pointer;white-space:nowrap}
+.hx-b.dark{background:#1a1a18;border-color:#1a1a18;color:#fff}
+.hx-b.sm{height:40px;padding:0 14px;font-size:14px}
+.hx-next .hx-b{background:#fff;border-color:#fff;color:#1a1a18}
+.hx-next .hx-b.ghost{background:transparent;border:1.5px solid #6a6a66;color:#fff}
+.hx-btns{display:flex;gap:10px;flex-wrap:wrap}.hx-btns .hx-b{flex:1}
+.hx-bigs{display:flex;gap:12px}
+.hx-big{flex:1;min-height:92px;border-radius:10px;background:#fff;color:#1a1a18;border:1.5px solid #cfcfcb;padding:16px 20px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:4px;font-family:inherit;cursor:pointer}
+.hx-big.dark{background:#1a1a18;color:#fff;border:0}
+.hx-big b{font-size:18px;font-weight:700}.hx-big span{font-size:14px;font-weight:500;opacity:.8}
+.hx-kpis{display:grid;gap:12px;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.hx-kpi{background:#fff;border-radius:10px;border:1px solid #e4e4e1;padding:18px 18px 16px;display:flex;flex-direction:column;gap:6px}
+.hx-kpi span{font-size:14px;color:#5f5f5a}
+.hx-kpi b{font-size:36px;font-weight:700;letter-spacing:-.02em;line-height:1.1;color:#1a1a18}.hx-kpi.red b{color:#b3261e}
+.hx-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+.hx-card{background:#fff;border-radius:16px;border:1px solid #e4e4e1;padding:18px 20px 6px}
+.hx-card header{display:flex;align-items:center;justify-content:space-between}
+.hx-card h3{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}
+.hx-card header button{border:0;background:none;padding:0;font:600 14px 'Manrope',sans-serif;color:#5f5f5a;text-decoration:underline;cursor:pointer}
+.hx-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid #e9e9e7;cursor:pointer}
+.hx-card header+.hx-row{border-top:0}
+.hx-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.hx-txt small{font-size:13px;font-weight:600;color:#5f5f5a;letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hx-txt small em{font-style:normal;color:#b3261e;font-weight:700}
+.hx-txt strong{font-size:15px;font-weight:600}
+.hx-pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;border-radius:8px;padding:6px 12px;white-space:nowrap;flex-shrink:0}
+.hx-pill i{width:8px;height:8px;border-radius:50%}
+.hx-empty{margin:0;padding:14px 0 18px;color:#5f5f5a;font-size:14px}
+.hx-carga{display:flex;flex-direction:column;gap:8px;padding:14px 0;border-top:1px solid #e9e9e7}
+.hx-card header+.hx-carga{border-top:0}
+.hx-carga>div{display:flex;justify-content:space-between;font-size:15px;font-weight:600}
+.hx-carga i{display:block;height:10px;border-radius:6px;background:#ececea}
+.hx-carga u{display:block;height:10px;border-radius:6px;background:#1a1a18}
+@media(max-width:900px){.hx-two{grid-template-columns:1fr}.hx-bigs{flex-direction:column}}
+@media(max-width:640px){.hx-title{font-size:28px}.hx-kpis{grid-template-columns:1fr 1fr}.hx-btns .hx-b{flex:1 1 100%}.hx-b{white-space:normal}}
