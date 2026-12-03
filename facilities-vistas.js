@@ -67,7 +67,7 @@ window.fdyDetalleOT = function(id){
   wrap.innerHTML = `<div class="fdy-det-bg" data-fdy="cerrar"></div>
   <aside class="fdy-det-panel" role="dialog" aria-modal="true" aria-label="Detalle de la orden ${esc(o.id)}">
     <header class="ds-top">
-      <button type="button" class="ds-back" data-fdy="cerrar">Órdenes</button>
+      <button type="button" class="ds-back" data-fdy="cerrar">← Órdenes</button>
       <button type="button" class="fdy-x" data-fdy="cerrar" aria-label="Cerrar">×</button>
     </header>
     <div class="ds-body">

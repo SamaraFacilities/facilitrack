@@ -828,6 +828,7 @@ tr:hover td { background: var(--bg3) !important; }
 <link rel="stylesheet" href="herramientas.css">
 <link rel="stylesheet" href="samara-ui.css">
 <link rel="stylesheet" href="facilities-theme.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="diseno.css">
 </head>
 <body>
@@ -2577,7 +2578,7 @@ let otActual=null;   // OT seleccionada para el checklist
 function toast(msg,dur=3500){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),dur);}
 function ini(n){return(n||'??').split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();}
 function fmt(ts){if(!ts)return'–';const d=new Date(ts);return d.toLocaleDateString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}
-function badge(e){const m={'Urgente':'badge-red','Bloqueada':'badge-red','Por aprobar':'badge-amber','En progreso':'badge-blue','Pendiente':'badge-amber','Completada':'badge-green','Cancelada':'badge-gray','Operativo':'badge-green','En mantenimiento':'badge-amber','Fuera de servicio':'badge-red','Alta':'badge-red','Media':'badge-gray','Baja':'badge-gray','Correctivo':'badge-red','Preventivo':'badge-blue','Predictivo':'badge-purple','Inspección':'badge-blue'};return`<span class="badge ${m[e]||'badge-gray'}">${e}</span>`;}
+function badge(e){const m={'Urgente':'badge-red','Bloqueada':'badge-gray','Por aprobar':'badge-amber','En progreso':'badge-blue','Pendiente':'badge-amber','Completada':'badge-green','Cancelada':'badge-gray','Operativo':'badge-green','En mantenimiento':'badge-amber','Fuera de servicio':'badge-red','Alta':'badge-red','Media':'badge-gray','Baja':'badge-gray','Correctivo':'badge-red','Preventivo':'badge-blue','Predictivo':'badge-purple','Inspección':'badge-blue'};const dots={'badge-red':'#b3261e','badge-amber':'#e08a00','badge-blue':'#2563eb','badge-green':'#1f8a4c','badge-gray':'#85857f','badge-purple':'#6b3fa0'};const cls=m[e]||'badge-gray';const label=e==='Bloqueada'?'En espera':e;return`<span class="badge ${cls}"><i style="background:${dots[cls]||'#8a8a86'}"></i>${label}</span>`;}
 function otAbierta(o){return o&&!['Completada','Cancelada'].includes(o.estado);}
 const TAB_POR_ROL={
   admin:['escaner','dashboard','programar','proyectos','pendientes','ordenes','checklist','equipos','tecnicos','estatus','bitacoras','reportes','cal-tecnico','inventario','compras','analisis','configuracion','herramientas'],
@@ -3692,7 +3693,7 @@ function renderOrdenes(){
   });
   renderResumenOT();
   document.getElementById('ots-wrap').innerHTML=lista.length?`<div class="fdy-tabla" style="overflow-x:auto;"><table><thead><tr><th>ID</th><th>Equipo</th><th>Programado</th><th>Descripción</th><th>Prioridad</th><th>Avance</th><th>Estado</th><th>Técnico</th><th></th></tr></thead><tbody>${lista.map(o=>`<tr class="fdy-fila" onclick="fdyDetalleOT(${o.id})">
-    <td style="font-size:11px;color:var(--txt3);">#${o.id}</td>
+    <td style="font-size:13px;font-weight:700;color:#1a1a18;">OT-${o.id}</td>
     <td><strong style="font-weight:600;">${fdyEsc(o.equipo_nombre||'–')}</strong></td>
     <td style="font-size:12px;${otVencida(o)?'color:var(--red-txt);font-weight:700;':'color:var(--txt2);'}">${fdyFechaOT(o)}</td>
     <td style="font-size:12px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${fdyEsc(o.descripcion||'–')}</td>
@@ -3701,12 +3702,12 @@ function renderOrdenes(){
     <td style="display:flex;gap:4px;" onclick="event.stopPropagation()">${accionesOT(o)}</td>
   </tr>`).join('')}</tbody></table></div>
   <div class="fdy-cards">${lista.map(o=>`<div class="fdy-card" onclick="fdyDetalleOT(${o.id})">
-    <div class="fdy-card-top"><span>#${o.id} · ${badge(o.prioridad)}</span>${badge(o.estado)}</div>
-    <strong>${fdyEsc(o.equipo_nombre||'–')}</strong>
-    <p>${fdyEsc(o.descripcion||'–')}</p>
-    <small>${fdyEsc(o.tecnico_nombre||'Sin asignar')}</small>
+    <div class="fdy-card-top"><span>OT-${o.id} · ${o.prioridad==='Urgente'?'<em style="color:#b3261e;font-style:normal">URGENTE</em>':fdyEsc(o.prioridad||'')}</span>${badge(o.estado)}</div>
+    <strong>${fdyEsc(o.descripcion||o.equipo_nombre||'–')}</strong>
+    <small>${fdyEsc(o.tecnico_nombre||'Sin asignar')}${o.equipo_nombre?' · '+fdyEsc(o.equipo_nombre):''}</small>
     ${barraAvanceOT(o)}
-    <div class="fdy-card-bottom"><span style="${otVencida(o)?'color:var(--red-txt);font-weight:700;':''}">${fdyFechaOT(o)}</span><span style="display:flex;gap:4px;" onclick="event.stopPropagation()">${accionesOT(o)}</span></div>
+    <div class="fdy-card-bottom"><span>Fecha límite</span><span style="${otVencida(o)?'color:#b3261e;font-weight:700;':''}">${fdyFechaOT(o)}</span></div>
+    <div onclick="event.stopPropagation()" style="display:flex;gap:4px;justify-content:flex-end">${accionesOT(o)}</div>
   </div>`).join('')}</div>`:'<div class="empty-state"><i class="ti ti-clipboard"></i>Sin órdenes</div>';
 }
 
@@ -3748,7 +3749,7 @@ function renderResumenOT(){
   const n=e=>base.filter(o=>o.estado===e).length;
   const chip=(v,l,c,dc,red)=>`<button type="button" class="fdy-chip${f===v?' on':''}${red?' red':''}" aria-pressed="${f===v}" onclick="setFiltroOT('${v}')">${dc?`<i style="background:${dc}"></i>`:''}${l}<b>${c}</b></button>`;
   el.innerHTML=`<div class="fdy-resumen">${act.length} en curso${urg.length?` · <span class="r">${urg.length} urgente${urg.length>1?'s':''}</span>`:''}${ven.length?` · <span class="r">${ven.length} vencida${ven.length>1?'s':''}</span>`:''}</div>
-  <div class="fdy-chips">${chip('','Activas',base.length)}${chip('Por aprobar','Por aprobar',n('Por aprobar'),'var(--amber)')}${chip('Pendiente','Pendiente',n('Pendiente'),'var(--amber)')}${chip('En progreso','En progreso',n('En progreso'),'var(--blue)')}${chip('Bloqueada','Bloqueada',n('Bloqueada'),'var(--red)')}${chip('Urgente','Urgente',n('Urgente'),'var(--red)',true)}${chip('__vencidas','Vencidas',base.filter(otVencida).length,null,true)}${chip('Completada','Completada',n('Completada'),'var(--green)')}${chip('Cancelada','Cancelada',otsPorRol(allOTs).filter(o=>o.estado==='Cancelada').length,'var(--txt3)')}</div>`;
+  <div class="fdy-chips">${chip('','Todas',base.length)}${chip('Pendiente','Pendiente',n('Pendiente'),'#e08a00')}${chip('En progreso','En progreso',n('En progreso'),'#2563eb')}${chip('Bloqueada','En espera',n('Bloqueada'),'#8a8a86')}${chip('__vencidas','Vencidas',base.filter(otVencida).length,null,true)}${chip('Completada','Completada',n('Completada'),'#1f8a4c')}${chip('Por aprobar','Por aprobar',n('Por aprobar'),'#e08a00')}${chip('Cancelada','Cancelada',otsPorRol(allOTs).filter(o=>o.estado==='Cancelada').length,'#8a8a86')}</div>`;
 }
 
 function openNuevaOT(eqIdPre=null,fechaPre=null){

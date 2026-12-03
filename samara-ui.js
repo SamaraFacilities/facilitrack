@@ -174,7 +174,7 @@ async function cargarVales(){
 }
 const valesAbiertos = () => (vales||[]).filter(v=>!['Devuelto','Cancelado'].includes(v.status));
 const misVales = () => valesAbiertos().filter(v=>v.owner_id===window.curUser?.id);
-const TONO = {blue:['#e4edff','#1c3f94','#2563eb'],amber:['#fff1d6','#8a4b00','#e08a00'],green:['#e3f1e6','#1f5f35','#2f8f4f'],red:['#fde8e6','#8f1d15','#b3261e'],gray:['#ececea','#363633','#85857f']};
+const TONO = {blue:['#e4edff','#1c3f94','#2563eb'],amber:['#fff1d6','#8a4b00','#e08a00'],green:['#e0f3e8','#17603a','#1f8a4c'],red:['#fde8e6','#8f1d15','#b3261e'],gray:['#ececea','#4a4a46','#8a8a86']};
 const tonoDe = t => ({'En progreso':'blue','Entregado':'blue','Asignada':'blue','Asignado':'blue','Pendiente':'amber','Enviado':'amber','Solicitado':'amber','Pendiente por faltantes':'amber','Listo':'amber','Creada':'amber','Completada':'green','Cerrada':'green','Cerrado':'green','Devuelto':'green','Urgente':'red','Vencida':'red'}[t]||'gray');
 const pill = t => { const c = TONO[tonoDe(t)]; return `<span class="hx-pill" style="background:${c[0]};color:${c[1]}"><i style="background:${c[2]}"></i>${esc(t)}</span>`; };
 const tit = o => esc(o.descripcion||o.equipo_nombre||'Sin descripción');
@@ -215,8 +215,8 @@ function renderHome(){
     const nombre = (window.curProf?.nombre||'').split(' ')[0]||'';
     const fecha = new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
     const lista = [...open].sort(orden);
-    html = `<p class="ds-date">${esc(fecha.charAt(0).toUpperCase()+fecha.slice(1))}</p><h1 class="ds-hola">Hola, ${esc(nombre)}</h1>
-    <div class="ds-actions"><button type="button" class="ds-pill dark" data-hm-go="herramientas">Nuevo vale de herramienta</button><button type="button" class="ds-pill" data-hm-new="1">Crear orden de trabajo</button></div>
+    html = `<div class="ds-topbar"><div><p class="ds-date">${esc(fecha.charAt(0).toUpperCase()+fecha.slice(1))}</p><h1 class="ds-hola">Hola, ${esc(nombre)}</h1></div>
+    <div class="ds-actions"><button type="button" class="ds-pill dark" data-hm-go="herramientas">Nuevo vale de herramienta</button><button type="button" class="ds-pill" data-hm-new="1">Crear orden de trabajo</button></div></div>
     <div class="ds-kpis">${kpi('Órdenes abiertas',open.length)}${kpi('Urgentes',open.filter(urg).length,'red')}${kpi('Vencidas',open.filter(venc).length,'red')}${kpi('Vales activos',loadingVales?'–':valesAbiertos().length)}</div>
     <div class="ds-cols">${card('Órdenes recientes','Ver todas','ordenes',lista.slice(0,4).map(o=>ordRow(o)).join('')||vacio('Sin órdenes abiertas.'))}${card('Vales de herramienta','Ver mis vales','herramientas',loadingVales?vacio('Cargando vales…'):(valesAbiertos().slice(0,4).map(valeRow).join('')||vacio('Sin vales activos.')))}</div>`;
   } else {
