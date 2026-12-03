@@ -203,12 +203,12 @@ function renderHome(){
     <div class="hx-kpis" style="--n:3">${kpi('Mis órdenes abiertas',open.length)}${kpi('Mis vales activos',loadingVales?'–':mv.length)}${kpi('Por confirmar recepción',loadingVales?'–':porConf)}</div>
     <div class="hx-two">${card('Mis órdenes','Ver todas','ordenes',lista.slice(0,5).map(o=>ordRow(o)).join('')||vacio('Sin órdenes abiertas.'))}${card('Mis vales','Ver mis vales','herramientas',loadingVales?vacio('Cargando vales…'):(mv.slice(0,5).map(valeRow).join('')||vacio('Sin vales activos.')))}</div>`;
   } else if(r==='tecnico'){
-    const lista = [...open].sort(orden), sig = lista.find(o=>canStart(o)) || lista[0], mv = misVales();
+    const lista = [...open].sort(orden), sig = lista.find(o=>canStart(o)) || lista[0];
     const asignadas = open.filter(o=>o.tecnico_id===window.curUser?.id).length, prog = open.filter(o=>o.estado==='En progreso').length, hoy = open.filter(o=>day(o.fecha_programada)===now).length;
     html = `${head}${sig?`<section class="hx-next"><small>SIGUIENTE ORDEN</small><h2>${tit(sig)}</h2><p>#${esc(sig.id)}${sig.equipo_nombre?' · '+esc(sig.equipo_nombre):''}${sig.ubicacion?' · '+esc(sig.ubicacion):''} · Prioridad ${esc(sig.prioridad||'–')}</p><div class="hx-acts"><button type="button" class="hx-b" data-ot-start="${esc(sig.id)}">Iniciar</button><button type="button" class="hx-b ghost" data-ot="${esc(sig.id)}">Ver detalle</button></div></section>`:''}
     <div class="hx-kpis" style="--n:3">${kpi('Asignadas a mí',asignadas)}${kpi('En progreso',prog)}${kpi('Para hoy',hoy)}</div>
-    <div class="hx-btns"><button type="button" class="hx-b" data-hm-go="bitacoras">Registrar bitácora</button><button type="button" class="hx-b" data-hm-go="herramientas">Pedir herramienta (vale)</button></div>
-    <div class="hx-two">${card('Mis órdenes','Ver todas','ordenes',lista.slice(0,5).map(o=>ordRow(o)).join('')||vacio('Sin órdenes asignadas.'))}${card('Herramienta a mi cargo','Ver vales','herramientas',loadingVales?vacio('Cargando vales…'):(mv.slice(0,5).map(valeRow).join('')||vacio('Sin herramienta a tu cargo.')))}</div>`;
+    <div class="hx-btns"><button type="button" class="hx-b" data-hm-go="bitacoras">Registrar bitácora</button></div>
+    <div class="hx-two">${card('Mis órdenes','Ver todas','ordenes',lista.slice(0,5).map(o=>ordRow(o)).join('')||vacio('Sin órdenes asignadas.'))}${card('Equipos','Ver equipos','equipos',vacio('Consulta la máquina, su grupo y las horas de uso.'))}</div>`;
   } else {
     const porAsignar = open.filter(o=>!o.tecnico_id).sort(orden), carga = {};
     open.forEach(o=>{ if(o.tecnico_nombre) carga[o.tecnico_nombre]=(carga[o.tecnico_nombre]||0)+1; });
