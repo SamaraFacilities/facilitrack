@@ -39,7 +39,8 @@ function items(){
 }
 function itemHTML(it,short){
   const urgent = it.key==='ordenes' ? (window.allOTs||[]).filter(o=>o.estado==='Urgente').length : 0;
-  return `<button type="button" class="sm-item ${current===it.key?'active':''}" data-go="${esc(it.key)}" ${current===it.key?'aria-current="page"':''}><i class="ti ${esc(it.icon)}" aria-hidden="true"></i><span>${esc(short&&LABELS[it.key]||it.label)}</span>${urgent?`<span class="sm-dot">${urgent}</span>`:''}</button>`;
+  const label = short && LABELS[it.key] ? LABELS[it.key] : it.label;
+  return `<button type="button" class="sm-item ${current===it.key?'active':''}" data-go="${esc(it.key)}" ${current===it.key?'aria-current="page"':''}><span>${esc(label)}</span>${urgent?`<span class="sm-dot">${urgent}</span>`:''}</button>`;
 }
 function box(id,tag){
   let el = document.getElementById(id);
@@ -55,10 +56,10 @@ function renderNav(){
   side.setAttribute('aria-label','Secciones');
   // Menú por rol como en el diseño: pocas opciones a la vista y el resto en "Más opciones".
   const SIDE = {
-    supervisor_zona:[['inicio'],['ordenes','Mis órdenes','cal-tecnico'],['herramientas','Mis vales']],
-    tecnico:[['inicio'],['ordenes','Mis órdenes'],['herramientas'],['bitacoras']],
-    admin:[['inicio'],['ordenes'],['cal-tecnico','Calendario','programar'],['equipos'],['tecnicos','Técnicos']],
-    supervisor:[['inicio'],['ordenes'],['cal-tecnico','Calendario','programar'],['equipos'],['tecnicos','Técnicos']]
+    supervisor_zona:[['inicio','Inicio'],['ordenes','Órdenes'],['herramientas','Herramientas']],
+    tecnico:[['inicio','Inicio'],['ordenes','Órdenes'],['equipos','Equipos'],['bitacoras','Bitácoras']],
+    admin:[['inicio','Inicio'],['ordenes','Órdenes'],['herramientas','Herramientas'],['equipos','Equipos'],['bitacoras','Bitácoras']],
+    supervisor:[['inicio','Inicio'],['ordenes','Órdenes'],['herramientas','Herramientas'],['equipos','Equipos'],['bitacoras','Bitácoras']]
   };
   const plan = SIDE[role()];
   let principal, resto;
@@ -74,15 +75,15 @@ function renderNav(){
     principal = all.filter(i=>MAIN.includes(i.key)); resto = all.filter(i=>!MAIN.includes(i.key));
   }
   if(resto.some(i=>i.key===current)) sideMore = true;
-  side.innerHTML = `<div class="sm-brand"><img src="samara-logo.png" alt="Samara"><span>FACILITIES</span></div>` + principal.map(i=>itemHTML(i)).join('') + (resto.length ?
-    `<button type="button" class="sm-item sm-more-toggle" data-side-more aria-expanded="${sideMore}"><i class="ti ti-dots" aria-hidden="true"></i><span>Más opciones</span><i class="ti ti-chevron-${sideMore?'up':'down'} sm-chev" aria-hidden="true"></i></button>` +
+  side.innerHTML = principal.map(i=>itemHTML(i)).join('') + (resto.length ?
+    `<button type="button" class="sm-item sm-more-toggle" data-side-more aria-expanded="${sideMore}"><span>Más</span></button>` +
     (sideMore ? `<div class="sm-more-group">${resto.map(i=>itemHTML(i)).join('')}</div>` : '') : '');
   const me = window.curProf, nom = me?.nombre||'';
   const hayNotif = document.getElementById('notif-badge')?.style.display && document.getElementById('notif-badge').style.display!=='none';
   side.insertAdjacentHTML('beforeend', `<div class="sm-foot"><button type="button" class="sm-user" data-foot="account" aria-label="Cuenta"><span class="sm-av">${esc(nom.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase())}</span><span>${esc(nom)}</span></button><button type="button" class="sm-bell" data-foot="notif" aria-label="Notificaciones"><i class="ti ti-bell" aria-hidden="true"></i>${hayNotif?'<b class="sm-bell-dot"></b>':''}</button></div>`);
   side.scrollTop = top;
   box('sm-bottom','nav').innerHTML = main.map(i=>itemHTML(i,true)).join('') +
-    `<button type="button" class="sm-item ${inMore?'active':''}" data-go="more"><i class="ti ti-menu-2" aria-hidden="true"></i><span>Más</span></button>`;
+    `<button type="button" class="sm-item ${inMore?'active':''}" data-go="more"><span>Más</span></button>`;
   const title = document.getElementById('sm-title');
   if(title) title.textContent = all.find(i=>i.key===current)?.label || '';
 }
@@ -177,7 +178,8 @@ const TONO = {blue:['#e4edff','#1c3f94','#2563eb'],amber:['#fff1d6','#8a4b00','#
 const tonoDe = t => ({'En progreso':'blue','Entregado':'blue','Asignada':'blue','Asignado':'blue','Pendiente':'amber','Enviado':'amber','Solicitado':'amber','Pendiente por faltantes':'amber','Listo':'amber','Creada':'amber','Completada':'green','Cerrada':'green','Cerrado':'green','Devuelto':'green','Urgente':'red','Vencida':'red'}[t]||'gray');
 const pill = t => { const c = TONO[tonoDe(t)]; return `<span class="hx-pill" style="background:${c[0]};color:${c[1]}"><i style="background:${c[2]}"></i>${esc(t)}</span>`; };
 const tit = o => esc(o.descripcion||o.equipo_nombre||'Sin descripción');
-const ordRow = (o,btn) => `<div class="hx-row" data-ot="${esc(o.id)}"><span class="hx-txt"><small>#${esc(o.id)} · ${o.estado==='Urgente'||o.prioridad==='Urgente'?'<em>URGENTE</em>':esc(o.prioridad||o.tipo||'')}${o.equipo_nombre&&o.descripcion?' · '+esc(o.equipo_nombre):''}</small><strong>${tit(o)}</strong></span>${btn||pill(o.estado)}</div>`;
+const estadoTxt = o => o.estado==='Bloqueada'?'En espera':(o.estado||'');
+const ordRow = (o,btn) => `<div class="hx-row" data-ot="${esc(o.id)}"><span class="hx-txt"><small>OT-${esc(o.id)} · ${o.estado==='Urgente'||o.prioridad==='Urgente'?'<em>URGENTE</em>':esc(o.prioridad||'')}</small><strong>${tit(o)}</strong></span>${btn||pill(estadoTxt(o))}</div>`;
 const valeRow = v => `<div class="hx-row"><span class="hx-txt"><small>VH-${esc(v.folio)}</small><strong>${esc(v.purpose||v.area||'Vale')}</strong></span>${pill(v.status)}</div>`;
 const card = (t,link,go,body) => `<section class="hx-card"><header><h3>${t}</h3>${link?`<button type="button" data-hm-go="${go}">${link}</button>`:''}</header>${body}</section>`;
 const kpi = (l,n,cls='') => `<div class="hx-kpi ${cls}"><span>${l}</span><b>${n}</b></div>`;
@@ -209,6 +211,14 @@ function renderHome(){
     <div class="hx-kpis" style="--n:3">${kpi('Asignadas a mí',asignadas)}${kpi('En progreso',prog)}${kpi('Para hoy',hoy)}</div>
     <div class="hx-btns"><button type="button" class="hx-b" data-hm-go="bitacoras">Registrar bitácora</button></div>
     <div class="hx-two">${card('Mis órdenes','Ver todas','ordenes',lista.slice(0,5).map(o=>ordRow(o)).join('')||vacio('Sin órdenes asignadas.'))}${card('Equipos','Ver equipos','equipos',vacio('Consulta la máquina, su grupo y las horas de uso.'))}</div>`;
+  } else if(r==='admin'){
+    const nombre = (window.curProf?.nombre||'').split(' ')[0]||'';
+    const fecha = new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
+    const lista = [...open].sort(orden);
+    html = `<p class="ds-date">${esc(fecha.charAt(0).toUpperCase()+fecha.slice(1))}</p><h1 class="ds-hola">Hola, ${esc(nombre)}</h1>
+    <div class="ds-actions"><button type="button" class="ds-pill dark" data-hm-go="herramientas">Nuevo vale de herramienta</button><button type="button" class="ds-pill" data-hm-new="1">Crear orden de trabajo</button></div>
+    <div class="ds-kpis">${kpi('Órdenes abiertas',open.length)}${kpi('Urgentes',open.filter(urg).length,'red')}${kpi('Vencidas',open.filter(venc).length,'red')}${kpi('Vales activos',loadingVales?'–':valesAbiertos().length)}</div>
+    <div class="ds-cols">${card('Órdenes recientes','Ver todas','ordenes',lista.slice(0,4).map(o=>ordRow(o)).join('')||vacio('Sin órdenes abiertas.'))}${card('Vales de herramienta','Ver mis vales','herramientas',loadingVales?vacio('Cargando vales…'):(valesAbiertos().slice(0,4).map(valeRow).join('')||vacio('Sin vales activos.')))}</div>`;
   } else {
     const porAsignar = open.filter(o=>!o.tecnico_id).sort(orden), carga = {};
     open.forEach(o=>{ if(o.tecnico_nombre) carga[o.tecnico_nombre]=(carga[o.tecnico_nombre]||0)+1; });
@@ -243,8 +253,28 @@ function labelTables(){
 }
 
 /* ── Arranque ── */
+function decorarHeader(){
+  const left = document.querySelector('#app .header-left');
+  if(left && !left.querySelector('.ds-brand')){
+    const b = document.createElement('div');
+    b.className = 'ds-brand';
+    b.innerHTML = '<span class="ds-word">Samara</span><span class="ds-tag">FACILITIES</span>';
+    left.prepend(b);
+  }
+  const right = document.querySelector('#app .header-right');
+  if(right && !document.querySelector('.ds-nueva')){
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'ds-nueva'; btn.textContent = '+ Nueva';
+    btn.addEventListener('click', () => {
+      if(['ingeniero','ehs'].includes(role())) go('ot-libre');
+      else if(window.openNuevaOT) window.openNuevaOT();
+    });
+    right.prepend(btn);
+  }
+}
 function activate(){
   active = true; document.body.classList.add('sm-on');
+  decorarHeader();
   const main = $('#app .main');
   if(!document.getElementById('sm-home')){
     const home = document.createElement('div'); home.id = 'sm-home'; main.prepend(home);

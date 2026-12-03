@@ -1,0 +1,82 @@
+/* Capa visual del diseño de Facilities. Fondo gris, tarjetas blancas, menú en texto. */
+body.sm-on, body.sm-on #app{background:#ececec}
+body.sm-on .main{background:transparent}
+body.sm-on .header{background:#fff;border-bottom:0;box-shadow:none;min-height:64px}
+body.sm-on .header-left img,.hdr-logo{display:none!important}
+.ds-brand{display:flex;align-items:center;gap:8px}
+.ds-word{font-weight:800;font-size:22px;letter-spacing:-.04em;color:#141414}
+.ds-tag{font-size:10px;font-weight:800;letter-spacing:.08em;background:#ecece9;color:#4a4a47;border-radius:6px;padding:3px 7px}
+.ds-nueva{background:#141414;color:#fff;border:0;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer}
+.user-chip{background:#f3f3f1;border-radius:999px;padding:4px 8px 4px 4px}
+
+#sm-side{background:#f7f7f5!important;border-right:1px solid #e6e6e3!important;padding-top:18px!important}
+#sm-side .sm-item{background:transparent;color:#3a3a38;border-radius:12px;font-weight:650;min-height:44px}
+#sm-side .sm-item.active{background:#141414!important;color:#fff!important}
+#sm-side .sm-item:hover:not(.active){background:#ecece9}
+.sm-more-group{border-left:0;margin-left:0;padding-left:0}
+.sm-foot{border-top:0}
+.sm-av{background:#ecece9}
+
+#sm-bottom{background:#fff}
+#sm-bottom .sm-item{font-size:12px;font-weight:650;color:#3a3a38}
+#sm-bottom .sm-item.active{background:#141414;color:#fff;border-radius:12px}
+
+.ds-date{margin:0;color:#6b6b68;font-size:14px}
+.ds-hola{margin:4px 0 18px;font-size:40px;font-weight:800;letter-spacing:-.04em;line-height:1.05}
+.ds-actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.ds-pill{min-height:48px;padding:0 18px;border-radius:12px;border:1px solid #d7d7d3;background:#fff;font-weight:700;cursor:pointer}
+.ds-pill.dark{background:#141414;color:#fff;border-color:#141414;flex:1}
+.ds-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.ds-kpis .hx-kpi{background:#fff;border:1px solid #e4e4e1;border-radius:16px;padding:16px 18px}
+.ds-kpis .hx-kpi span{color:#6b6b68;font-size:14px}
+.ds-kpis .hx-kpi b{font-size:40px;letter-spacing:-.04em}
+.ds-kpis .hx-kpi.red b{color:#b42318}
+.ds-cols{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}
+.hx-card{background:#fff;border:1px solid #e4e4e1;border-radius:18px;padding:8px 8px 12px}
+.hx-card header{display:flex;justify-content:space-between;align-items:center;padding:10px 12px}
+.hx-card h3{margin:0;font-size:18px}
+.hx-card header button{background:none;border:0;color:#6b6b68;cursor:pointer;font-weight:650}
+.hx-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px;border-top:1px solid #efefed}
+.hx-txt small{color:#6b6b68}
+.hx-txt strong{display:block;font-size:16px}
+.hx-pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.hx-pill i{width:7px;height:7px;border-radius:50%}
+
+.card,.fdy-card,.ht-request,.ht-stats>div{background:#fff;border-radius:16px}
+body.sm-on #tab-ordenes .card,body.sm-on #tab-herramientas .ht-shell{background:transparent}
+
+.fdy-det-panel{width:min(960px,100%)!important;background:#ececec!important;border-top:0!important}
+.fdy-det-panel .ds-top{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;background:transparent;border:0}
+.ds-back{background:none;border:0;font-weight:700;cursor:pointer}
+.fdy-x{background:#fff;border:1px solid #e4e4e1;border-radius:999px;width:36px;height:36px;cursor:pointer}
+.ds-body{padding:0 18px 28px}
+.ds-folio{margin:0;color:#6b6b68;font-weight:700}
+.ds-body h2{margin:6px 0 10px;font-size:32px;letter-spacing:-.03em;line-height:1.1}
+.ds-meta{display:flex;gap:10px;align-items:center;color:#6b6b68;margin-bottom:16px}
+.ds-steps{display:flex;gap:8px;list-style:none;padding:0;margin:0 0 16px}
+.ds-steps li{flex:1;text-align:center;font-size:12px;color:#8a8a86}
+.ds-steps li span{display:block;height:8px;border-radius:99px;background:#dededb;margin-bottom:6px}
+.ds-steps li.done span,.ds-steps li.cur span{background:#1f8a4c}
+.ds-steps li.cur{color:#141414;font-weight:800}
+.ds-grid{display:grid;grid-template-columns:1.3fr .9fr;gap:12px}
+.ds-card{background:#fff;border-radius:16px;padding:8px 16px 16px;border:1px solid #e4e4e1}
+.ds-card h3{margin:12px 0;font-size:18px;text-transform:none;letter-spacing:0;color:#141414}
+.ds-fila{display:grid;grid-template-columns:140px 1fr;gap:8px;padding:10px 0;border-top:1px solid #f0f0ee}
+.ds-fila span{color:#6b6b68}
+.ds-btn{display:block;width:100%;margin:8px 0;min-height:44px;border-radius:12px;border:1px solid #d7d7d3;background:#fff;font-weight:700;cursor:pointer}
+.ds-btn.dark{background:#141414;color:#fff;border-color:#141414}
+.ds-link{background:none;border:0;color:#141414;font-weight:700;cursor:pointer;padding:8px 0}
+.ds-nota{display:block;margin-top:12px;color:#6b6b68}
+.ds-nota textarea{width:100%;min-height:72px;margin-top:6px;border:0;background:#f6f6f4;border-radius:12px;padding:10px;resize:vertical}
+.ds-send{width:auto;margin-left:auto}
+.ds-mat{width:100%;border-collapse:collapse}
+.ds-mat th{text-align:left;color:#6b6b68;font-weight:650;font-size:13px}
+.ds-mat td,.ds-mat th{padding:8px 4px;border-top:1px solid #f0f0ee}
+.ds-hist{padding:10px 0;border-top:1px solid #f0f0ee}
+.ds-hist b{display:block}
+.ds-hist small,.ds-vacio{color:#6b6b68}
+@media(max-width:900px){
+  .ds-kpis,.ds-cols,.ds-grid{grid-template-columns:1fr}
+  .ds-hola,.ds-body h2{font-size:30px}
+  .ds-fila{grid-template-columns:1fr}
+}
