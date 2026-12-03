@@ -3571,6 +3571,8 @@ function renderDash(){
   const pend=allOTs.filter(o=>['Pendiente','En progreso'].includes(o.estado)).length;
   document.getElementById('dash-res').innerHTML=fdyBarraResumen()+`
     <div class="stat-row"><span style="color:var(--txt2);">Total OTs</span><strong>${allOTs.length}</strong></div>
+    <div class="stat-row"><span style="color:var(--txt2);">En progreso</span><strong style="color:#1f4f8a;">${allOTs.filter(o=>o.estado==='En progreso').length}</strong></div>
+    <div class="stat-row"><span style="color:var(--txt2);">Completadas hoy</span><strong style="color:#1f6130;">${allOTs.filter(o=>o.estado==='Completada'&&o.fecha_cierre&&new Date(o.fecha_cierre)>=hoy).length}</strong></div>
     <div class="stat-row"><span style="color:var(--txt2);">Completadas</span><strong style="color:#1f6130;">${compl}</strong></div>
     <div class="stat-row"><span style="color:var(--txt2);">Pendientes / En progreso</span><strong style="color:#7a5000;">${pend}</strong></div>
     <div class="stat-row"><span style="color:var(--txt2);">Urgentes</span><strong style="color:#8a2020;">${allOTs.filter(o=>o.estado==='Urgente').length}</strong></div>
