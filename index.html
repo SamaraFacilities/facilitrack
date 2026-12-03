@@ -3549,19 +3549,19 @@ function renderDash(){
     return {f, esHoy, fTxt};
   };
 
-  const tabla = visibles.length?`<div class="ot-table-wrap" style="overflow-x:auto;"><table><thead><tr><th>ID</th><th>Fecha</th><th>Equipo</th><th>Tipo</th><th>Estado</th><th>Técnico</th></tr></thead><tbody>${visibles.map(o=>{
+  const tabla = visibles.length?`<div class="ot-table-wrap" style="overflow-x:auto;"><table><thead><tr><th>ID</th><th>Fecha</th><th>Equipo</th><th>Tipo</th><th>Estado</th><th>Avance</th><th>Técnico</th></tr></thead><tbody>${visibles.map(o=>{
     const {esHoy,fTxt}=filaTexto(o);
-    return `<tr><td style="font-size:11px;color:var(--txt3);">#${o.id}</td><td style="font-size:11px;${esHoy?'color:var(--txt);font-weight:600;':'color:var(--txt2);'}">${esHoy?'Hoy':fTxt}</td><td><strong style="font-weight:500;">${o.equipo_nombre||'–'}</strong></td><td>${badge(o.tipo)}</td><td>${badge(o.estado)}</td><td><span class="tech-av">${ini(o.tecnico_nombre)}</span></td></tr>`;
+    return `<tr class="fdy-fila" onclick="fdyDetalleOT(${o.id})"><td style="font-size:11px;color:var(--txt3);">#${o.id}</td><td style="font-size:11px;${esHoy?'color:var(--txt);font-weight:600;':'color:var(--txt2);'}">${esHoy?'Hoy':fTxt}</td><td><strong style="font-weight:500;">${o.equipo_nombre||'–'}</strong></td><td>${badge(o.tipo)}</td><td>${badge(o.estado)}</td><td>${barraAvanceOT(o)}</td><td><span class="tech-av">${ini(o.tecnico_nombre)}</span></td></tr>`;
   }).join('')}</tbody></table></div>`:'';
 
   const tarjetas = visibles.length?`<div class="ot-cards">${visibles.map(o=>{
     const {esHoy,fTxt}=filaTexto(o);
-    return `<div class="ot-card" onclick="window.setTab&&setTab('ordenes')">
+    return `<div class="ot-card" onclick="fdyDetalleOT(${o.id})">
       <div class="ot-card-top">
         <div><div class="ot-card-eq">${o.equipo_nombre||'–'}</div><div class="ot-card-meta">#${o.id} · ${esHoy?'Hoy':fTxt}</div></div>
         <span class="tech-av">${ini(o.tecnico_nombre)}</span>
       </div>
-      <div class="ot-card-badges">${badge(o.tipo)}${badge(o.estado)}</div>
+      <div class="ot-card-badges">${badge(o.tipo)}${badge(o.estado)}</div>${barraAvanceOT(o)}
     </div>`;
   }).join('')}</div>`:'';
 
@@ -3569,7 +3569,7 @@ function renderDash(){
 
   const compl=allOTs.filter(o=>o.estado==='Completada').length;
   const pend=allOTs.filter(o=>['Pendiente','En progreso'].includes(o.estado)).length;
-  document.getElementById('dash-res').innerHTML=`
+  document.getElementById('dash-res').innerHTML=fdyBarraResumen()+`
     <div class="stat-row"><span style="color:var(--txt2);">Total OTs</span><strong>${allOTs.length}</strong></div>
     <div class="stat-row"><span style="color:var(--txt2);">Completadas</span><strong style="color:#1f6130;">${compl}</strong></div>
     <div class="stat-row"><span style="color:var(--txt2);">Pendientes / En progreso</span><strong style="color:#7a5000;">${pend}</strong></div>
@@ -3579,6 +3579,11 @@ function renderDash(){
     <div class="stat-row"><span style="color:var(--txt2);">Equipos registrados</span><strong>${allEqs.length}</strong></div>`;
 }
 
+function fdyBarraResumen(){
+  const t=allOTs.length||1,c=allOTs.filter(o=>o.estado==='Completada').length,p=allOTs.filter(o=>o.estado==='En progreso').length,u=allOTs.filter(o=>o.estado==='Urgente').length,r=Math.max(0,allOTs.length-c-p-u);
+  const w=n=>(n/t*100).toFixed(1)+'%';
+  return`<div class="fdy-resbar" role="img" aria-label="Distribución de órdenes por estado"><span style="width:${w(c)};background:var(--green)"></span><span style="width:${w(p)};background:var(--blue)"></span><span style="width:${w(u)};background:var(--red)"></span><span style="width:${w(r)};background:var(--amber)"></span></div><div class="fdy-leyenda"><span><i style="background:var(--green)"></i>Completadas</span><span><i style="background:var(--blue)"></i>En progreso</span><span><i style="background:var(--red)"></i>Urgentes</span><span><i style="background:var(--amber)"></i>Otras</span></div>`;
+}
 function renderActionCenter(){
   const strip=document.getElementById('priority-strip'); if(!strip)return;
   const ahora=new Date(),nombre=(curProf?.nombre||'').split(' ')[0];
@@ -3622,22 +3627,22 @@ function renderOrdenes(){
     return (fa?.getTime()||0)-(fb?.getTime()||0);
   });
   renderResumenOT();
-  document.getElementById('ots-wrap').innerHTML=lista.length?`<div class="fdy-tabla" style="overflow-x:auto;"><table><thead><tr><th>ID</th><th>Equipo</th><th>Programado</th><th>Descripción</th><th>Prioridad</th><th>Avance</th><th>Estado</th><th>Técnico</th><th></th></tr></thead><tbody>${lista.map(o=>`<tr>
+  document.getElementById('ots-wrap').innerHTML=lista.length?`<div class="fdy-tabla" style="overflow-x:auto;"><table><thead><tr><th>ID</th><th>Equipo</th><th>Programado</th><th>Descripción</th><th>Prioridad</th><th>Avance</th><th>Estado</th><th>Técnico</th><th></th></tr></thead><tbody>${lista.map(o=>`<tr class="fdy-fila" onclick="fdyDetalleOT(${o.id})">
     <td style="font-size:11px;color:var(--txt3);">#${o.id}</td>
     <td><strong style="font-weight:600;">${fdyEsc(o.equipo_nombre||'–')}</strong></td>
     <td style="font-size:12px;${otVencida(o)?'color:var(--red-txt);font-weight:700;':'color:var(--txt2);'}">${fdyFechaOT(o)}</td>
     <td style="font-size:12px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${fdyEsc(o.descripcion||'–')}</td>
     <td>${badge(o.prioridad)}</td><td>${barraAvanceOT(o)}</td><td>${badge(o.estado)}</td>
     <td><span class="tech-av" title="${fdyEsc(o.tecnico_nombre||'')}">${ini(o.tecnico_nombre)}</span></td>
-    <td style="display:flex;gap:4px;">${accionesOT(o)}</td>
+    <td style="display:flex;gap:4px;" onclick="event.stopPropagation()">${accionesOT(o)}</td>
   </tr>`).join('')}</tbody></table></div>
-  <div class="fdy-cards">${lista.map(o=>`<div class="fdy-card">
+  <div class="fdy-cards">${lista.map(o=>`<div class="fdy-card" onclick="fdyDetalleOT(${o.id})">
     <div class="fdy-card-top"><span>#${o.id} · ${badge(o.prioridad)}</span>${badge(o.estado)}</div>
     <strong>${fdyEsc(o.equipo_nombre||'–')}</strong>
     <p>${fdyEsc(o.descripcion||'–')}</p>
     <small>${fdyEsc(o.tecnico_nombre||'Sin asignar')}</small>
     ${barraAvanceOT(o)}
-    <div class="fdy-card-bottom"><span style="${otVencida(o)?'color:var(--red-txt);font-weight:700;':''}">${fdyFechaOT(o)}</span><span style="display:flex;gap:4px;">${accionesOT(o)}</span></div>
+    <div class="fdy-card-bottom"><span style="${otVencida(o)?'color:var(--red-txt);font-weight:700;':''}">${fdyFechaOT(o)}</span><span style="display:flex;gap:4px;" onclick="event.stopPropagation()">${accionesOT(o)}</span></div>
   </div>`).join('')}</div>`:'<div class="empty-state"><i class="ti ti-clipboard"></i>Sin órdenes</div>';
 }
 
@@ -11301,5 +11306,6 @@ function btInitRealtime(){
 <script src="aguas-grises.js"></script>
 <script src="herramientas.js"></script>
 <script src="samara-ui.js"></script>
+<script src="facilities-vistas.js"></script>
 </body>
 </html>

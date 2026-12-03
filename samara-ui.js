@@ -91,25 +91,42 @@ function myOTs(){
 const day = v => v ? String(v).slice(0,10) : '';
 const today = () => new Date().toLocaleDateString('en-CA');
 const canStart = o => ['admin','supervisor'].includes(role()) || (role()==='tecnico' && (!o.tecnico_id||o.tecnico_id===window.curUser?.id));
+const rolTxt = () => ({tecnico:'Técnico de mantenimiento',supervisor_zona:'Sup. de Zona'+(window.curProf?.zona?' · '+window.curProf.zona:''),admin:'Supervisor de mantenimiento',supervisor:'Supervisor de mantenimiento',gerencia:'Gerencia',ingeniero:'Ingeniería',ehs:'EHS'}[role()]||'');
+function cargaHTML(open){
+  if(!['admin','supervisor'].includes(role())) return '';
+  const m = {}; open.forEach(o=>{ if(o.tecnico_nombre) m[o.tecnico_nombre]=(m[o.tecnico_nombre]||0)+1; });
+  const rows = Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,8); if(!rows.length) return '';
+  const max = rows[0][1];
+  return `<section class="sm-carga"><h3>Carga por técnico</h3>${rows.map(([n,c])=>`<div><span>${esc(n)}</span><i><u style="width:${Math.round(c/max*100)}%"></u></i><b>${c}</b></div>`).join('')}</section>`;
+}
 function renderHome(){
   const home = document.getElementById('sm-home'); if(!home) return;
   const mine = myOTs(), open = mine.filter(o=>!CLOSED.includes(o.estado)), now = today();
-  const groups = {
+  const r = role(), mando = ['admin','supervisor'].includes(r);
+  const venc = o => typeof window.otVencida==='function' && window.otVencida(o);
+  const groups = mando ? {
     abiertas:{label:'Abiertas',list:open},
+    urgentes:{label:'Urgentes',list:open.filter(o=>o.estado==='Urgente'||o.prioridad==='Urgente')},
+    vencidas:{label:'Vencidas',list:open.filter(venc)},
+    sinasignar:{label:'Sin asignar',list:open.filter(o=>!o.tecnico_id)}
+  } : {
+    abiertas:{label:r==='tecnico'?'Mis órdenes':'Abiertas',list:open},
     urgentes:{label:'Urgentes',list:open.filter(o=>o.estado==='Urgente'||o.prioridad==='Urgente')},
     hoy:{label:'Para hoy',list:open.filter(o=>day(o.fecha_programada)===now)},
     cerradas:{label:'Cerradas hoy',list:mine.filter(o=>o.estado==='Completada'&&o.fecha_cierre&&new Date(o.fecha_cierre).toLocaleDateString('en-CA')===now)}
   };
+  if(!groups[filter]) filter='abiertas';
   const order = o => o.estado==='Urgente'||o.prioridad==='Urgente' ? 0 : o.estado==='En progreso' ? 1 : 2;
   const list = [...groups[filter].list].sort((a,b)=>order(a)-order(b) || day(a.fecha_programada||a.fecha_creacion).localeCompare(day(b.fecha_programada||b.fecha_creacion)));
   const shown = list.slice(0,30);
   const requester = ['ingeniero','ehs'].includes(role());
   const create = requester ? ['solicitud','ti-clipboard-plus','Nueva solicitud'] : ['admin','supervisor','supervisor_zona'].includes(role()) ? ['nueva','ti-plus','Nueva orden'] : null;
   const date = new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
-  home.innerHTML = `<h1>Hola, ${esc((window.curProf?.nombre||'').split(' ')[0])}</h1><p class="sm-sub">${esc(date)}</p>
+  home.innerHTML = `<h1>Hola, ${esc((window.curProf?.nombre||'').split(' ')[0])}</h1><p class="sm-sub">${esc(date)} · ${esc(rolTxt())}</p>
   <div class="sm-actions">${requester?'':'<button type="button" class="primary" data-home="escanear"><i class="ti ti-qrcode"></i>Escanear equipo</button>'}${create?`<button type="button" class="${requester?'primary':''}" data-home="${create[0]}"><i class="ti ${create[1]}"></i>${create[2]}</button>`:''}</div>
   <div class="sm-filters">${Object.entries(groups).map(([k,g])=>`<button type="button" data-filter="${k}" aria-pressed="${filter===k}" class="${filter===k?'active':''} ${k==='urgentes'&&g.list.length?'danger':''}"><b>${g.list.length}</b>${g.label}</button>`).join('')}</div>
-  <div class="sm-list">${shown.map(o=>`<button type="button" class="sm-ot" data-ot="${esc(o.id)}"><span class="sm-ot-main"><strong>${esc(o.equipo_nombre||'Sin equipo')}</strong><small>${esc(o.descripcion||'Sin descripción')}</small><small>#${esc(o.id)} · ${esc(o.tipo||'–')} · ${esc(o.tecnico_nombre||'Sin asignar')}</small></span>${window.badge(esc(o.estado))}<i class="ti ti-chevron-right" aria-hidden="true"></i></button>`).join('')||'<div class="sm-empty">No hay órdenes en esta vista.</div>'}</div>
+  <div class="sm-list">${shown.map(o=>`<button type="button" class="sm-ot" data-ot="${esc(o.id)}" style="--fdy-c:${window.otColor?window.otColor(o):'var(--line2)'}"><span class="sm-ot-main"><strong>${esc(o.equipo_nombre||'Sin equipo')}</strong><small>${esc(o.descripcion||'Sin descripción')}</small><small>#${esc(o.id)} · ${esc(o.tipo||'–')} · ${esc(o.tecnico_nombre||'Sin asignar')}</small>${window.barraAvanceOT?window.barraAvanceOT(o):''}</span>${window.badge(esc(o.estado))}<i class="ti ti-chevron-right" aria-hidden="true"></i></button>`).join('')||'<div class="sm-empty">No hay órdenes en esta vista.</div>'}</div>
+  ${cargaHTML(open)}
   ${list.length>shown.length?`<p class="sm-sub">Se muestran 30 de ${list.length}. Consulta el resto en Órdenes.</p>`:''}`;
 }
 function showHome(){
@@ -176,10 +193,7 @@ document.addEventListener('click', e => {
   else if(action==='nueva') window.openNuevaOT();
   else if(action==='solicitud') go('ot-libre');
   else if(ot){
-    const order = (window.allOTs||[]).find(o=>String(o.id)===ot);
-    if(order && !CLOSED.includes(order.estado) && canStart(order)){
-      if(confirm(`¿Abrir la orden #${order.id} para trabajarla?`)) window.iniciarOTDesdeOrdenes(order.id);
-    } else go(document.getElementById('nav-ordenes') ? 'ordenes' : 'cal-tecnico');
+    if(window.fdyDetalleOT) window.fdyDetalleOT(ot); else go(document.getElementById('nav-ordenes') ? 'ordenes' : 'cal-tecnico');
   }
 });
 document.addEventListener('keydown', e => { if(e.key==='Escape') closeMore(); });

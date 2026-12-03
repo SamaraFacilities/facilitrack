@@ -39,3 +39,48 @@ body,#app{background:linear-gradient(180deg,#e0e0de 0,#efefed 420px) no-repeat,#
 .fdy-card-top,.fdy-card-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
 .fdy-card strong{font-size:16px;font-weight:700}.fdy-card p{margin:0;font-size:14px;color:var(--txt2)}.fdy-card small{color:var(--txt3);font-size:13px}
 @media(max-width:760px){.fdy-tabla{display:none}.fdy-cards{display:grid;gap:12px}}
+
+/* ── Detalle de orden (panel lateral) ── */
+.fdy-fila{cursor:pointer}.fdy-fila:hover{background:#f3f3f1}
+#fdy-det{position:fixed;inset:0;z-index:9000;display:flex;justify-content:flex-end}
+.fdy-det-bg{position:absolute;inset:0;background:rgba(20,20,20,.38)}
+.fdy-det-panel{position:relative;width:min(520px,100%);height:100%;overflow:auto;background:#f7f7f5;box-shadow:-12px 0 32px rgba(0,0,0,.18);display:flex;flex-direction:column;font-family:'Manrope',system-ui,sans-serif;color:#141414}
+.fdy-det-panel header{display:flex;justify-content:space-between;gap:12px;padding:20px 22px 14px;background:#fff;border-bottom:1px solid #dcdcd8;border-top:4px solid var(--fdy-c,#999)}
+.fdy-det-panel header small{color:#6b6b68;font-size:12px;font-weight:600}
+.fdy-det-panel h2{margin:2px 0 8px;font-size:21px;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere}
+.fdy-det-badges{display:flex;gap:6px;flex-wrap:wrap}
+.fdy-x{border:1px solid #dcdcd8;background:#fff;border-radius:10px;width:40px;height:40px;font-size:20px;cursor:pointer;align-self:flex-start}
+.fdy-det-panel section{margin:14px 16px 0;padding:16px;background:#fff;border:1px solid #dcdcd8;border-radius:12px}
+.fdy-det-panel h3{margin:0 0 12px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#6b6b68}
+.fdy-alerta{margin:14px 16px 0;padding:11px 14px;border-radius:10px;background:var(--red-bg,#f8e1de);color:var(--red-txt,#8a2020);font-weight:700;font-size:13px;display:flex;gap:8px;align-items:center}
+.fdy-stepper{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr)}
+.fdy-stepper li{position:relative;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.fdy-stepper li::before{content:'';position:absolute;top:15px;left:-50%;width:100%;height:3px;background:#dcdcd8;z-index:0}
+.fdy-stepper li:first-child::before{display:none}
+.fdy-stepper li.done::before,.fdy-stepper li.cur::before{background:var(--fdy-c,#999)}
+.fdy-dot{position:relative;z-index:1;width:32px;height:32px;border-radius:50%;border:2px solid #cfcfca;background:#fff;color:#8a8a86;display:grid;place-items:center;font-weight:800;font-size:13px}
+.fdy-dot i{color:#fff;font-size:16px}
+.fdy-stepper b{font-size:12px}.fdy-stepper small{font-size:11px;color:#6b6b68;overflow-wrap:anywhere}
+.fdy-facts{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.fdy-fact small{display:block;font-size:11px;color:#6b6b68;margin-bottom:2px}.fdy-fact b{font-size:14px;font-weight:700;overflow-wrap:anywhere}
+.fdy-desc{margin:0;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.fdy-det-panel footer{position:sticky;bottom:0;margin-top:auto;display:flex;gap:10px;flex-wrap:wrap;padding:14px 16px;background:#fff;border-top:1px solid #dcdcd8}
+.fdy-btn{flex:1;min-height:46px;padding:0 16px;border-radius:10px;border:1px solid #cfcfca;background:#fff;color:#141414;font:700 14px 'Manrope',sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.fdy-btn.primary{background:#141414;border-color:#141414;color:#fff}
+html.fdy-det-open{overflow:hidden}
+@media(max-width:760px){.fdy-det-panel{width:100%}.fdy-stepper small{font-size:10px}}
+
+/* ── Inicio: filas con color y avance, carga por técnico ── */
+.sm-ot{border-left:4px solid var(--fdy-c,transparent)}
+.sm-ot .fdy-avance{margin-top:8px}
+.sm-carga{margin-top:18px;padding:16px;background:#fff;border:1px solid #dcdcd8;border-radius:12px}
+.sm-carga h3{margin:0 0 12px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#6b6b68}
+.sm-carga>div{display:grid;grid-template-columns:minmax(90px,170px) 1fr 28px;gap:10px;align-items:center;margin-bottom:8px;font-size:13px}
+.sm-carga i{display:block;height:8px;border-radius:4px;background:#e6e6e3;overflow:hidden}
+.sm-carga u{display:block;height:100%;background:#141414;border-radius:4px}
+.sm-carga b{text-align:right}
+/* ── Dashboard: barra de estados ── */
+.fdy-resbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#e6e6e3;margin-bottom:8px}
+.fdy-leyenda{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#6b6b68;margin-bottom:12px}
+.fdy-leyenda i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.ot-card .fdy-avance{margin-top:8px}
