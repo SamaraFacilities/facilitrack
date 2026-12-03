@@ -182,26 +182,3 @@ table{width:100%;border-collapse:collapse}
   #pasos-indicator .paso-label:not(.active){display:none}
 }
 
-/* Herramientas: presentación compacta (antes en app-simple.css) */
-#tab-herramientas,#tab-herramientas .ht-eyebrow{color:var(--txt)}
-#tab-herramientas .ht-shell{padding:0}
-#tab-herramientas h2{font-size:22px;margin:0}
-#tab-herramientas .ht-heading{align-items:center;gap:12px}
-#tab-herramientas .ht-stats{display:flex;flex-wrap:wrap;gap:8px 20px;margin:14px 0;font-size:13px;color:var(--txt2)}
-#tab-herramientas .ht-stats>div{border:0;border-radius:0;background:transparent;padding:0}
-#tab-herramientas .ht-stats b{display:inline;font-size:16px;margin-right:4px;color:var(--txt)}
-#tab-herramientas .ht-toolbar{border-bottom:1px solid var(--line);gap:4px;margin:14px 0 18px;padding-bottom:8px}
-#tab-herramientas .ht-button{min-height:42px;border-radius:8px;border-color:var(--line2);background:#fff;color:var(--txt);font-weight:550}
-#tab-herramientas .ht-button.ht-primary{background:var(--accent);border-color:var(--accent);color:#fff}
-#tab-herramientas .ht-toolbar .ht-button{border:0;background:transparent;padding:8px 12px}
-#tab-herramientas .ht-toolbar .ht-button[aria-pressed=true]{background:var(--soft);font-weight:650}
-#tab-herramientas .ht-form{padding:14px;background:#fff;border:1px solid var(--line);border-radius:var(--r);gap:16px}
-#tab-herramientas .ht-check-grid{gap:0 20px}
-#tab-herramientas .ht-check-row{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 6px;background:transparent}
-#tab-herramientas .ht-check-row.is-checked{background:var(--soft)}
-#tab-herramientas .ht-checklist legend{font-size:16px}
-#tab-herramientas #ht-selection-count{color:var(--txt3)}
-#app #tab-herramientas input.ht-tool-check{min-height:22px;width:22px;height:22px;padding:0;accent-color:var(--accent)}
-#tab-herramientas .ht-request{border:1px solid var(--line);border-radius:var(--r);background:#fff}
-#tab-herramientas .ht-request.ht-selected{border:2px solid var(--accent);background:var(--soft)}
-@media(max-width:700px){#tab-herramientas .ht-toolbar{flex-wrap:wrap}#tab-herramientas .ht-toolbar .ht-button{font-size:13px;padding:8px}}

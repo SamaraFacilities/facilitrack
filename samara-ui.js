@@ -5,11 +5,11 @@ const $ = (s,p=document) => p.querySelector(s);
 const $$ = (s,p=document) => [...p.querySelectorAll(s)];
 const esc = v => String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ICONS = {inicio:'ti-home',escaner:'ti-qrcode',ordenes:'ti-clipboard-list','cal-tecnico':'ti-calendar',bitacoras:'ti-notebook',inventario:'ti-package',equipos:'ti-settings-2',reportes:'ti-report-analytics','ot-libre':'ti-clipboard-plus',configuracion:'ti-adjustments'};
-const LABELS = {inicio:'Inicio',escaner:'Escanear',ordenes:'Órdenes','cal-tecnico':'Agenda',bitacoras:'Bitácoras',inventario:'Inventario',equipos:'Equipos',reportes:'Reportes','ot-libre':'Solicitar'};
+const LABELS = {inicio:'Inicio',escaner:'Escanear',ordenes:'Órdenes','cal-tecnico':'Agenda',bitacoras:'Bitácoras',inventario:'Inventario',equipos:'Equipos',reportes:'Reportes','ot-libre':'Solicitar',herramientas:'Herramientas'};
 // Accesos de la barra inferior (celular y tablet vertical). Lo demás queda en "Más".
 const BOTTOM = {
   tecnico:['inicio','ordenes','escaner','bitacoras'],
-  supervisor_zona:['inicio','cal-tecnico','escaner','bitacoras'],
+  supervisor_zona:['inicio','ordenes','herramientas'],
   supervisor:['inicio','ordenes','escaner','inventario'],
   admin:['inicio','ordenes','escaner','inventario'],
   gerencia:['inicio','ordenes','equipos','reportes'],
@@ -55,7 +55,7 @@ function renderNav(){
   side.setAttribute('aria-label','Secciones');
   // Menú por rol como en el diseño: pocas opciones a la vista y el resto en "Más opciones".
   const SIDE = {
-    supervisor_zona:[['inicio'],['ordenes','Mis órdenes','cal-tecnico'],['herramientas','Mis vales']],
+    supervisor_zona:[['inicio'],['ordenes','Mis órdenes'],['herramientas','Herramientas']],
     tecnico:[['inicio'],['ordenes','Mis órdenes'],['herramientas'],['bitacoras']],
     admin:[['inicio'],['ordenes'],['cal-tecnico','Calendario','programar'],['equipos'],['tecnicos','Técnicos']],
     supervisor:[['inicio'],['ordenes'],['cal-tecnico','Calendario','programar'],['equipos'],['tecnicos','Técnicos']]
@@ -93,9 +93,34 @@ function openMore(){
   el.innerHTML = `<div class="sm-sheet" role="dialog" aria-label="Más secciones"><header><span>Más secciones</span><button type="button" class="btn-sm" data-close>Cerrar</button></header>${items().filter(i=>!keys.includes(i.key)).map(i=>itemHTML(i)).join('')}</div>`;
 }
 function closeMore(){ document.getElementById('sm-more')?.remove(); }
+/* ── Supervisor de zona: el escáner es una ventana sobre el Inicio, no una página ── */
+const scanPop = () => role()==='supervisor_zona';
+function abrirScanPop(){
+  const tab = document.getElementById('tab-escaner'); if(!tab) return;
+  if(!tab.querySelector('.sp-head')) tab.insertAdjacentHTML('afterbegin',`<div class="sp-head"><h2>Escanear equipo</h2><button type="button" class="sp-x" data-sp-close aria-label="Cerrar escáner"><i class="ti ti-x" aria-hidden="true"></i></button></div>`);
+  current = 'inicio';
+  const home = document.getElementById('sm-home');
+  if(home && home.style.display==='none'){ home.style.display=''; renderHome(); }
+  document.body.classList.add('sp-open');
+  renderNav();
+}
+function cerrarScanPop(){
+  if(!document.body.classList.contains('sp-open')) return;
+  document.body.classList.remove('sp-open');
+  window.stopScanner?.();
+  const tab = document.getElementById('tab-escaner');
+  if(tab){ tab.classList.remove('panel-visible'); tab.classList.add('panel-hidden'); }
+}
+window.cerrarScanPop = cerrarScanPop;
 function go(key){
   if(key==='more'){ openMore(); return; }
   closeMore();
+  if(scanPop() && key==='escaner'){
+    window.setTab('escaner');
+    window.resetEscaner ? window.resetEscaner() : window.startScanner();
+    return;
+  }
+  cerrarScanPop();
   window._equipmentDeepLinkActive = false;
   if(key!=='aguas-grises') window._agDeepLinkActive = false;
   if(key==='inicio'){ showHome(); return; }
@@ -199,7 +224,8 @@ function renderHome(){
 
   if(r==='supervisor_zona'){
     const lista = [...open].sort(orden), mv = misVales(), porConf = mv.filter(v=>v.status==='Listo'||v.status==='Enviado').length;
-    html = `${head}<div class="hx-bigs"><button type="button" class="hx-big dark" data-hm-go="herramientas"><b>Nuevo vale de herramienta</b><span>Pide herramienta al cuarto de herramientas</span></button><button type="button" class="hx-big" data-hm-new="1"><b>Reportar falla / Crear orden de trabajo</b><span>Abre una orden para Mantenimiento</span></button></div>
+    html = `${head}<button type="button" class="hx-scan" data-hm-go="escaner"><i class="ti ti-qrcode" aria-hidden="true"></i><span><b>Escanear QR del equipo</b><span>Ve el estado del equipo y levanta una orden</span></span><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+    <div class="hx-bigs"><button type="button" class="hx-big dark" data-hm-go="herramientas"><b>Nuevo vale de herramienta</b><span>Pide herramienta al cuarto de herramientas</span></button><button type="button" class="hx-big" data-hm-new="1"><b>Reportar falla / Crear orden de trabajo</b><span>Abre una orden para Mantenimiento</span></button></div>
     <div class="hx-kpis" style="--n:3">${kpi('Mis órdenes abiertas',open.length)}${kpi('Mis vales activos',loadingVales?'–':mv.length)}${kpi('Por confirmar recepción',loadingVales?'–':porConf)}</div>
     <div class="hx-two">${card('Mis órdenes','Ver todas','ordenes',lista.slice(0,5).map(o=>ordRow(o)).join('')||vacio('Sin órdenes abiertas.'))}${card('Mis vales','Ver mis vales','herramientas',loadingVales?vacio('Cargando vales…'):(mv.slice(0,5).map(valeRow).join('')||vacio('Sin vales activos.')))}</div>`;
   } else if(r==='tecnico'){
@@ -224,6 +250,7 @@ function renderHome(){
   home.innerHTML = html;
 }
 function showHome(){
+  cerrarScanPop();
   current = 'inicio';
   $$('#app [id^="tab-"]:not([id^="tab-btn"])').forEach(el=>{ if(el.parentElement.classList.contains('main')){ el.classList.remove('panel-visible'); el.classList.add('panel-hidden'); } });
   window.suspendScanner?.();
@@ -250,7 +277,8 @@ function activate(){
     const home = document.createElement('div'); home.id = 'sm-home'; main.prepend(home);
     const title = document.createElement('span'); title.id = 'sm-title'; $('#app .header-left').appendChild(title);
   }
-  if(window._equipmentDeepLinkActive){ current='escaner'; $('#sm-home').style.display='none'; renderNav(); }
+  if(window._equipmentDeepLinkActive && scanPop()){ renderHome(); abrirScanPop(); }
+  else if(window._equipmentDeepLinkActive){ current='escaner'; $('#sm-home').style.display='none'; renderNav(); }
   else if(window._agDeepLinkActive){ window.setTab('aguas-grises'); }
   else { filter='abiertas'; showHome(); }
   labelTables();
@@ -269,7 +297,13 @@ const wrap = (name,after) => {
     after(...args); return result;
   };
 };
-wrap('setTab', t => { if(!active) return; current = t; const home=document.getElementById('sm-home'); if(home) home.style.display='none'; renderNav(); });
+wrap('setTab', t => {
+  if(!active) return;
+  if(scanPop()){
+    if(t==='escaner'){ if(document.getElementById('tab-escaner')?.classList.contains('panel-visible')) abrirScanPop(); return; }
+    cerrarScanPop();
+  }
+  current = t; const home=document.getElementById('sm-home'); if(home) home.style.display='none'; renderNav(); });
 wrap('loadAll', () => { if(!active) return; renderNav(); if(current==='inicio') renderHome(); });
 wrap('doLogout', deactivate);
 setInterval(()=>{
@@ -278,6 +312,7 @@ setInterval(()=>{
 },250);
 
 document.addEventListener('click', e => {
+  if(e.target.closest('[data-sp-close]') || (e.target.id==='tab-escaner' && document.body.classList.contains('sp-open'))){ cerrarScanPop(); return; }
   if(e.target.id==='sm-more' || e.target.closest('[data-close]')){ closeMore(); return; }
   const ft = e.target.closest('[data-foot]');
   if(ft){ if(ft.dataset.foot==='account') window.toggleAccountMenu?.(); else window.toggleNotifPanel?.(); return; }
@@ -300,7 +335,7 @@ document.addEventListener('click', e => {
     if(window.fdyDetalleOT) window.fdyDetalleOT(ot); else go(document.getElementById('nav-ordenes') ? 'ordenes' : 'cal-tecnico');
   }
 });
-document.addEventListener('keydown', e => { if(e.key==='Escape') closeMore(); });
+document.addEventListener('keydown', e => { if(e.key==='Escape'){ closeMore(); if(!document.querySelector('.modal-backdrop.open')) cerrarScanPop(); } });
 let pending = 0;
 new MutationObserver(()=>{ if(!pending) pending=requestAnimationFrame(()=>{ pending=0; labelTables(); }); }).observe($('#app .main'),{childList:true,subtree:true});
 })();

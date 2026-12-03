@@ -986,7 +986,7 @@ tr:hover td { background: var(--bg3) !important; }
           <div id="sz-ots-resumen"></div>
         </div>
 
-                <div class="card" style="margin-bottom:14px;">
+                <div class="card sz-bit-card" style="margin-bottom:14px;">
           <div class="card-header" style="margin-bottom:10px;">
             <div class="card-title"><i class="ti ti-notebook"></i> Bitácoras del equipo</div>
             <button class="btn-sm" onclick="abrirBitacorasEquipo(document.getElementById('sz-eq-id').value)"><i class="ti ti-clipboard-data"></i> Abrir</button>
@@ -1170,20 +1170,27 @@ tr:hover td { background: var(--bg3) !important; }
 
     <!-- TAB: ORDENES -->
     <div id="tab-ordenes" class="panel-hidden">
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title"><i class="ti ti-clipboard-list"></i> Órdenes activas</div>
-          <div style="display:flex;gap:8px;">
-            <select id="f-est-fil" style="border:1px solid #ddd;border-radius:3px;padding:5px 10px;font-size:12px;background:#fff;color:#111;outline:none;" onchange="renderOrdenes()">
-              <option value="">Activas</option><option>Por aprobar</option><option>Pendiente</option><option>En progreso</option><option>Urgente</option><option>Bloqueada</option><option>Completada</option><option>Cancelada</option><option value="__vencidas">Vencidas</option>
-            </select>
-            <select id="f-rango-fil" aria-label="Rango de programación" style="border:1px solid #ddd;border-radius:3px;padding:5px 10px;font-size:12px;background:#fff;color:#111;outline:none;" onchange="renderOrdenes()">
-              <option value="30">Próximos 30 días</option><option value="90" selected>Próximos 90 días</option><option value="180">Próximos 6 meses</option><option value="all">Todas las fechas</option>
-            </select>
-            <button class="btn-sm btn-primary btn-admin-only" onclick="openNuevaOT()"><i class="ti ti-plus"></i> Nueva OT</button>
-          </div>
+      <div class="oa">
+        <div class="oa-head">
+          <div class="oa-titles"><h1 id="oa-title">Órdenes activas</h1><div id="ots-resumen" class="oa-sub"></div></div>
+          <button type="button" class="oa-new btn-admin-only" onclick="openNuevaOT()">Nueva orden</button>
         </div>
-        <div id="ots-resumen"></div>
+        <div class="oa-tabs" role="tablist" aria-label="Vista de órdenes">
+          <button type="button" role="tab" id="oa-tab-activas" aria-selected="true" onclick="setVistaOT('activas')">Activas</button>
+          <button type="button" role="tab" id="oa-tab-todas" aria-selected="false" onclick="setVistaOT('todas')">Todas</button>
+        </div>
+        <div id="oa-chips" class="oa-chips"></div>
+        <div class="oa-tools">
+          <div class="oa-search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><input id="f-q" type="search" aria-label="Buscar orden" placeholder="Buscar folio, equipo o solicitante" oninput="renderOrdenes()"></div>
+          <select id="f-est-fil" aria-label="Estado" onchange="renderOrdenes()">
+            <option value="">Todos los estados</option><option>Por aprobar</option><option>Pendiente</option><option>En progreso</option><option>Urgente</option><option>Bloqueada</option><option>Completada</option><option>Cancelada</option><option value="__vencidas">Vencidas</option>
+          </select>
+          <select id="f-tec-fil" aria-label="Técnico" onchange="renderOrdenes()"><option value="">Todos los técnicos</option></select>
+          <select id="f-zona-fil" aria-label="Zona" onchange="renderOrdenes()"><option value="">Todas las zonas</option></select>
+          <select id="f-rango-fil" aria-label="Rango de programación" onchange="renderOrdenes()">
+            <option value="30">Próximos 30 días</option><option value="90" selected>Próximos 90 días</option><option value="180">Próximos 6 meses</option><option value="all">Todas las fechas</option>
+          </select>
+        </div>
         <div id="ots-wrap"><div class="loading"><div class="spinner"></div></div></div>
       </div>
     </div><!-- /tab-ordenes -->
@@ -1265,7 +1272,7 @@ tr:hover td { background: var(--bg3) !important; }
     <div id="tab-bitacoras" class="panel-hidden card">
       <div class="card-header" style="margin-bottom:8px;"><div class="card-title"><i class="ti ti-notebook"></i> Bitácoras</div></div>
       <p style="font-size:12px;color:var(--txt2);margin-bottom:16px;">Todos los equipos con bitácora activa, en un solo lugar — toca uno para capturar. No hace falta pasar por Equipos.</p>
-      <button class="ag-widget" style="width:100%;text-align:left;margin-bottom:14px" onclick="setTab('aguas-grises')">
+      <button class="ag-widget ag-acceso" style="width:100%;text-align:left;margin-bottom:14px" onclick="setTab('aguas-grises')">
         <div class="ag-widget-top"><h3><i class="ti ti-droplet"></i> Control de Aguas Grises</h3><i class="ti ti-chevron-right"></i></div>
         <div class="ag-muted" style="margin-top:6px">Niveles, inspecciones, alertas y recolecciones de totes.</div>
       </button>
@@ -2581,14 +2588,14 @@ function otAbierta(o){return o&&!['Completada','Cancelada'].includes(o.estado);}
 const TAB_POR_ROL={
   admin:['escaner','dashboard','programar','proyectos','pendientes','ordenes','checklist','equipos','tecnicos','estatus','bitacoras','reportes','cal-tecnico','inventario','compras','analisis','configuracion','herramientas'],
   supervisor:['escaner','dashboard','programar','pendientes','ordenes','checklist','equipos','bitacoras','cal-tecnico','inventario','herramientas'],
-  supervisor_zona:['escaner','cal-tecnico','bitacoras','herramientas','ordenes'],
+  supervisor_zona:['escaner','cal-tecnico','herramientas','ordenes'],
   tecnico:['escaner','ordenes','checklist','equipos','bitacoras','cal-tecnico','inventario'],
   gerencia:['dashboard','programar','ordenes','equipos','tecnicos','herramientas','reportes'],
   ingeniero:['ot-libre','ordenes'],
   ehs:['ot-libre','ordenes']
 };
 function tabPermitida(t){
-  if(t==='aguas-grises') return true;
+  if(t==='aguas-grises') return curProf?.rol!=='supervisor_zona';
   return (TAB_POR_ROL[curProf?.rol]||[]).includes(t);
 }
 function otsPorRol(lista){
@@ -2740,8 +2747,7 @@ async function bootApp(user){
   nav.innerHTML='';
   if(['tecnico','supervisor_zona'].includes(curProf.rol)){
     if(curProf.rol === 'supervisor_zona'){
-      // Supervisor de zona: escaner primero, luego agenda de zona
-      nav.innerHTML+=`<button class="nav-btn" id="nav-escaner" onclick="setTab('escaner');startScanner();"><i class="ti ti-qrcode"></i> Escanear</button>`;
+      // Supervisor de zona: sin página de escáner (escanea desde una ventana en el Inicio); agenda de zona
       nav.innerHTML+=`<button class="nav-btn" id="nav-cal-tecnico" onclick="setTab('cal-tecnico');renderAgendaZona();"><i class="ti ti-calendar"></i> Agenda de Zona</button>`;
     } else {
       // Tecnico: agenda primero, luego escaner
@@ -2749,7 +2755,7 @@ async function bootApp(user){
       nav.innerHTML+=`<button class="nav-btn" id="nav-escaner" onclick="setTab('escaner');startScanner();"><i class="ti ti-scan"></i> Escáner QR</button>`;
       nav.innerHTML+=`<button class="nav-btn" id="nav-inventario" onclick="setTab('inventario')"><i class="ti ti-package"></i> Inventario</button>`;
     }
-    nav.innerHTML+=`<button class="nav-btn" id="nav-bitacoras" onclick="setTab('bitacoras')"><i class="ti ti-notebook"></i> Bitácoras</button>`;
+    if(curProf.rol === 'tecnico') nav.innerHTML+=`<button class="nav-btn" id="nav-bitacoras" onclick="setTab('bitacoras')"><i class="ti ti-notebook"></i> Bitácoras</button>`;
     // Permitir ver/agregar equipos — solo técnico (supervisor de zona ya no lo necesita)
     if(curProf.rol === 'tecnico'){
       nav.innerHTML+=`<button class="nav-btn" id="nav-equipos" onclick="setTab('equipos')"><i class="ti ti-settings-2"></i> Equipos</button>`;
@@ -2774,10 +2780,8 @@ async function bootApp(user){
   }
   // Pendientes: admin y supervisor
 
-  // supervisor_zona: solo tab Escáner (supervisor de mantenimiento sí ve órdenes)
-  if(curProf.rol!=='supervisor_zona'){
-    nav.innerHTML+=`<button class="nav-btn" id="nav-ordenes" onclick="setTab('ordenes')"><i class="ti ti-clipboard-list"></i> Órdenes <span class="nav-badge" id="badge-urg" style="display:none">0</span></button>`;
-  }
+  // Órdenes: todos los roles (el supervisor de zona ve solo las de su zona, vía otsPorRol)
+  nav.innerHTML+=`<button class="nav-btn" id="nav-ordenes" onclick="setTab('ordenes')"><i class="ti ti-clipboard-list"></i> Órdenes <span class="nav-badge" id="badge-urg" style="display:none">0</span></button>`;
   if(['tecnico','admin','supervisor'].includes(curProf.rol)){
     nav.innerHTML+=`<button class="nav-btn" id="nav-checklist" onclick="setTab('checklist')"><i class="ti ti-checklist"></i> Checklist</button>`;
   }
@@ -2806,8 +2810,8 @@ async function bootApp(user){
   if(['admin','supervisor','supervisor_zona','gerencia'].includes(curProf.rol)){
     nav.innerHTML+=`<button class="nav-btn" id="nav-herramientas" onclick="setTab('herramientas')"><i class="ti ti-tool"></i> Herramientas</button>`;
   }
-  // Acceso transversal: Facilities → Bitácoras → Control de Aguas Grises
-  nav.innerHTML+=`<button class="nav-btn" id="nav-aguas-grises" onclick="setTab('aguas-grises')"><i class="ti ti-droplet"></i> Aguas Grises</button>`;
+  // Acceso transversal: Facilities → Bitácoras → Control de Aguas Grises (no para supervisor de zona)
+  if(curProf.rol!=='supervisor_zona') nav.innerHTML+=`<button class="nav-btn" id="nav-aguas-grises" onclick="setTab('aguas-grises')"><i class="ti ti-droplet"></i> Aguas Grises</button>`;
 
   document.querySelectorAll('.btn-admin-only').forEach(b=>b.style.display=curProf.rol==='admin'?'':'none');
   document.querySelectorAll('.btn-crear-equipo').forEach(b=>b.style.display=canDo('crear_equipo')?'':'none');
@@ -2843,9 +2847,9 @@ async function bootApp(user){
   } else if(['tecnico','supervisor_zona'].includes(curProf.rol)){
     await loadAll();
     if(curProf.rol === 'supervisor_zona'){
-      setTab('escaner');
+      // Abre en Inicio (el escáner está ahí como botón); solo un enlace a equipo va directo al escáner
       const deepParams=new URLSearchParams(location.search);
-      if(!(deepParams.get('equipo')||deepParams.get('eq'))) startScanner();
+      if(deepParams.get('equipo')||deepParams.get('eq')) setTab('escaner');
     } else {
       setTab('cal-tecnico');
       renderAgendaTecnico();
@@ -3665,15 +3669,56 @@ function renderActionCenter(){
   strip.innerHTML=cards.map(c=>`<button class="priority-card ${c.cls}" onclick="setTab('${c.tab}')"><div class="priority-label"><i class="ti ${c.icon}"></i>${c.label}</div><div class="priority-value">${c.value}</div><div class="priority-hint">${c.hint}</div></button>`).join('');
 }
 
-// ── ORDENES ──
+// ── ORDENES (diseño "Órdenes activas" / "Lista de órdenes") ──
+let _otVista='activas';
+function setVistaOT(v){
+  _otVista=v==='todas'?'todas':'activas';
+  const s=document.getElementById('f-est-fil');if(s)s.value='';
+  renderOrdenes();
+}
+function otZona(o){return (allEqs.find(e=>String(e.id)===String(o.equipo_id))||{}).area||'';}
+function otSolicitante(o){return (allProfs.find(p=>p.id===o.creado_por)||{}).nombre||'';}
+function otTituloLista(o){const d=String(o.descripcion||'').trim();return d&&d!=='Sin descripción'?d:(o.equipo_nombre||'Orden de trabajo');}
+function otPrioridadTxt(o){
+  const p=o.prioridad||'';
+  if(p==='Urgente')return'<span class="oa-urg">URGENTE</span>';
+  if(p==='Alta')return'<span class="oa-alta">Alta</span>';
+  return`<span class="oa-pri">${fdyEsc(p||'–')}</span>`;
+}
+function fdyLimite(o){
+  if(!o.fecha_programada)return'<span class="oa-lim">–</span>';
+  const f=fechaLocalOT(o.fecha_programada);if(!f)return'<span class="oa-lim">–</span>';
+  const txt=f.toLocaleDateString('es-MX',{day:'numeric',month:'short'}).replace('.','');
+  if(!otAbierta(o))return`<span class="oa-lim">${txt}</span>`;
+  const h=new Date();h.setHours(0,0,0,0);const d=Math.round((f-h)/864e5);
+  if(d<0)return`<span class="oa-lim red">Vencida ${txt}</span>`;
+  return`<span class="oa-lim">${d===0?'Vence hoy':'Vence '+txt}</span>`;
+}
+function _llenarSelect(id,valores,todos){
+  const el=document.getElementById(id);if(!el)return;
+  const cur=el.value;
+  el.innerHTML=`<option value="">${todos}</option>`+valores.map(v=>`<option value="${fdyEsc(v)}">${fdyEsc(v)}</option>`).join('');
+  el.value=valores.includes(cur)?cur:'';
+}
 function renderOrdenes(){
-  const filEl=document.getElementById('f-est-fil');
-  const rangoEl=document.getElementById('f-rango-fil');
   const wrapEl=document.getElementById('ots-wrap');
   if(!wrapEl) return;
+  const activas=_otVista==='activas';
+  const filEl=document.getElementById('f-est-fil'),rangoEl=document.getElementById('f-rango-fil');
   const f=filEl?filEl.value:'';
-  let lista=f==='__vencidas'?allOTs.filter(o=>otVencida(o)&&o.estado!=='Cancelada'):(f?allOTs.filter(o=>o.estado===f):allOTs.filter(o=>o.estado!=='Cancelada'));
-  lista=otsPorRol(lista);
+  // base de la vista
+  let base=otsPorRol(allOTs);
+  if(activas)base=base.filter(otAbierta);
+  // listas de filtros
+  _llenarSelect('f-tec-fil',[...new Set(base.map(o=>o.tecnico_nombre).filter(Boolean))].sort(),'Todos los técnicos');
+  _llenarSelect('f-zona-fil',[...new Set(base.map(otZona).filter(Boolean))].sort(),'Todas las zonas');
+  const tec=document.getElementById('f-tec-fil')?.value||'',zona=document.getElementById('f-zona-fil')?.value||'';
+  const q=(document.getElementById('f-q')?.value||'').trim().toLowerCase();
+  let lista=base;
+  if(f==='__vencidas')lista=lista.filter(otVencida);else if(f)lista=lista.filter(o=>o.estado===f);
+  if(tec)lista=lista.filter(o=>o.tecnico_nombre===tec);
+  if(zona)lista=lista.filter(o=>otZona(o)===zona);
+  if(q)lista=lista.filter(o=>[o.id,o.equipo_nombre,o.descripcion,o.tecnico_nombre,otSolicitante(o)].some(v=>String(v||'').toLowerCase().includes(q)));
   const rango=rangoEl?rangoEl.value:'90';
   if(rango!=='all'){
     const limite=new Date(); limite.setHours(23,59,59,999); limite.setDate(limite.getDate()+Number(rango));
@@ -3689,24 +3734,42 @@ function renderOrdenes(){
     const fa=fechaLocalOT(a.fecha_programada||a.fecha_creacion),fb=fechaLocalOT(b.fecha_programada||b.fecha_creacion);
     return (fa?.getTime()||0)-(fb?.getTime()||0);
   });
-  renderResumenOT();
-  document.getElementById('ots-wrap').innerHTML=lista.length?`<div class="fdy-tabla" style="overflow-x:auto;"><table><thead><tr><th>ID</th><th>Equipo</th><th>Programado</th><th>Descripción</th><th>Prioridad</th><th>Avance</th><th>Estado</th><th>Técnico</th><th></th></tr></thead><tbody>${lista.map(o=>`<tr class="fdy-fila" onclick="fdyDetalleOT(${o.id})">
-    <td style="font-size:11px;color:var(--txt3);">#${o.id}</td>
-    <td><strong style="font-weight:600;">${fdyEsc(o.equipo_nombre||'–')}</strong></td>
-    <td style="font-size:12px;${otVencida(o)?'color:var(--red-txt);font-weight:700;':'color:var(--txt2);'}">${fdyFechaOT(o)}</td>
-    <td style="font-size:12px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${fdyEsc(o.descripcion||'–')}</td>
-    <td>${badge(o.prioridad)}</td><td>${barraAvanceOT(o)}</td><td>${badge(o.estado)}</td>
-    <td><span class="tech-av" title="${fdyEsc(o.tecnico_nombre||'')}">${ini(o.tecnico_nombre)}</span></td>
-    <td style="display:flex;gap:4px;" onclick="event.stopPropagation()">${accionesOT(o)}</td>
-  </tr>`).join('')}</tbody></table></div>
-  <div class="fdy-cards">${lista.map(o=>`<div class="fdy-card" onclick="fdyDetalleOT(${o.id})">
-    <div class="fdy-card-top"><span>#${o.id} · ${badge(o.prioridad)}</span>${badge(o.estado)}</div>
-    <strong>${fdyEsc(o.equipo_nombre||'–')}</strong>
-    <p>${fdyEsc(o.descripcion||'–')}</p>
-    <small>${fdyEsc(o.tecnico_nombre||'Sin asignar')}</small>
-    ${barraAvanceOT(o)}
-    <div class="fdy-card-bottom"><span style="${otVencida(o)?'color:var(--red-txt);font-weight:700;':''}">${fdyFechaOT(o)}</span><span style="display:flex;gap:4px;" onclick="event.stopPropagation()">${accionesOT(o)}</span></div>
-  </div>`).join('')}</div>`:'<div class="empty-state"><i class="ti ti-clipboard"></i>Sin órdenes</div>';
+  // encabezado, pestañas y controles según la vista
+  document.getElementById('oa-title').textContent=activas?'Órdenes activas':'Órdenes';
+  [['activas',activas],['todas',!activas]].forEach(([k,on])=>{const t=document.getElementById('oa-tab-'+k);if(t){t.setAttribute('aria-selected',on);}});
+  if(filEl)filEl.style.display=activas?'none':'';
+  const tecEl=document.getElementById('f-tec-fil');if(tecEl)tecEl.style.display=activas?'':'none';
+  renderResumenOT(base);
+  const total=base.length;
+  if(!lista.length){wrapEl.innerHTML='<div class="oa-empty">Sin órdenes con estos filtros.</div>';return;}
+  const abrir=o=>`href="#" onclick="fdyDetalleOT(${o.id});return false;"`;
+  const tituloCelda=o=>{const t=otTituloLista(o),eq=o.equipo_nombre&&t!==o.equipo_nombre?o.equipo_nombre:'';return`<span class="oa-desc"><b>${fdyEsc(t)}</b>${eq?`<small>${fdyEsc(eq)}</small>`:''}</span>`;};
+  const quien=o=>`<span class="oa-two"><span>${fdyEsc(o.tecnico_nombre||'Sin asignar')}</span>${otZona(o)?`<small>${fdyEsc(otZona(o))}</small>`:''}</span>`;
+  let html;
+  if(activas){
+    html=`<div class="oa-table oa-act" role="table" aria-label="Órdenes activas">
+      <div class="oa-tr oa-th" role="row"><span role="columnheader">Folio</span><span role="columnheader">Descripción</span><span role="columnheader">Asignado a</span><span role="columnheader">Avance</span><span role="columnheader">Fecha límite</span><span role="columnheader">Estado</span></div>
+      ${lista.map(o=>`<a class="oa-tr" role="row" ${abrir(o)}>
+        <span class="oa-two"><b>#${o.id}</b><small>${otPrioridadTxt(o)}</small></span>${tituloCelda(o)}${quien(o)}<span>${barraAvanceOT(o)}</span><span>${fdyLimite(o)}</span><span>${badge(o.estado)}</span></a>`).join('')}
+    </div>
+    <div class="oa-cards">${lista.map(o=>`<a class="oa-card" ${abrir(o)}>
+      <div class="oa-card-top"><span>#${o.id} · ${otPrioridadTxt(o)}</span>${badge(o.estado)}</div>
+      <strong>${fdyEsc(otTituloLista(o))}</strong>
+      <small>${fdyEsc([o.tecnico_nombre||'Sin asignar',otZona(o)].filter(Boolean).join(' · '))}</small>
+      ${barraAvanceOT(o)}
+      <div class="oa-card-bottom"><span>Fecha límite</span>${fdyLimite(o)}</div></a>`).join('')}</div>`;
+  } else {
+    html=`<div class="oa-table oa-all" role="table" aria-label="Órdenes">
+      <div class="oa-tr oa-th" role="row"><span role="columnheader">Folio</span><span role="columnheader">Equipo / descripción</span><span role="columnheader">Solicitante</span><span role="columnheader">Zona</span><span role="columnheader">Estado</span><span role="columnheader" class="oa-r">Prioridad</span></div>
+      ${lista.map(o=>`<a class="oa-tr" role="row" ${abrir(o)}>
+        <span><b>#${o.id}</b></span>${tituloCelda(o)}<span>${fdyEsc(otSolicitante(o)||'–')}</span><span>${fdyEsc(otZona(o)||'–')}</span><span>${badge(o.estado)}</span><span class="oa-r">${otPrioridadTxt(o)}</span></a>`).join('')}
+    </div>
+    <div class="oa-cards">${lista.map(o=>`<a class="oa-card" ${abrir(o)}>
+      <div class="oa-card-top"><span>#${o.id} · ${otPrioridadTxt(o)}</span>${badge(o.estado)}</div>
+      <strong>${fdyEsc(otTituloLista(o))}</strong>
+      <small>${fdyEsc([otSolicitante(o),otZona(o)].filter(Boolean).join(' · ')||'–')}</small></a>`).join('')}</div>`;
+  }
+  wrapEl.innerHTML=html+`<p class="oa-count">Mostrando ${lista.length} de ${total}${activas?' órdenes activas':' órdenes'}</p>`;
 }
 
 /* ── Órdenes activas: avance, resumen y filtros (tema Facilities) ── */
@@ -3738,16 +3801,18 @@ function accionesOT(o){return`
       ${o.estado==='Completada'&&curProf.rol==='admin'?`<button class="btn-sm" onclick="generarYVerPDF(${o.id})" title="Ver PDF" style="color:var(--red-txt);border-color:var(--red-bg);"><i class="ti ti-file-type-pdf"></i></button>`:''}
       ${curProf.rol==='admin'?`<button class="btn-sm btn-danger" onclick="eliminarOT(${o.id})"><i class="ti ti-trash"></i></button>`:''}`;}
 function setFiltroOT(v){const s=document.getElementById('f-est-fil');if(s)s.value=v;renderOrdenes();}
-function renderResumenOT(){
+function renderResumenOT(base){
   const el=document.getElementById('ots-resumen');if(!el)return;
-  let base=otsPorRol(allOTs).filter(o=>o.estado!=='Cancelada');
-  const act=base.filter(o=>o.estado!=='Completada');
-  const urg=act.filter(o=>o.estado==='Urgente'),ven=act.filter(otVencida);
+  base=base||otsPorRol(allOTs).filter(otAbierta);
+  const chipsEl=document.getElementById('oa-chips');
+  if(_otVista!=='activas'){el.textContent=`${base.length} órden${base.length===1?'':'es'}`;if(chipsEl)chipsEl.innerHTML='';return;}
+  const urg=base.filter(o=>o.estado==='Urgente'||o.prioridad==='Urgente'),ven=base.filter(otVencida);
+  el.innerHTML=`${base.length} en curso${urg.length?` · <span class="r">${urg.length} urgente${urg.length>1?'s':''}</span>`:''}${ven.length?` · <span class="r">${ven.length} vencida${ven.length>1?'s':''}</span>`:''}`;
   const f=document.getElementById('f-est-fil')?.value||'';
   const n=e=>base.filter(o=>o.estado===e).length;
   const chip=(v,l,c,dc,red)=>`<button type="button" class="fdy-chip${f===v?' on':''}${red?' red':''}" aria-pressed="${f===v}" onclick="setFiltroOT('${v}')">${dc?`<i style="background:${dc}"></i>`:''}${l}<b>${c}</b></button>`;
-  el.innerHTML=`<div class="fdy-resumen">${act.length} en curso${urg.length?` · <span class="r">${urg.length} urgente${urg.length>1?'s':''}</span>`:''}${ven.length?` · <span class="r">${ven.length} vencida${ven.length>1?'s':''}</span>`:''}</div>
-  <div class="fdy-chips">${chip('','Activas',base.length)}${chip('Por aprobar','Por aprobar',n('Por aprobar'),'var(--amber)')}${chip('Pendiente','Pendiente',n('Pendiente'),'var(--amber)')}${chip('En progreso','En progreso',n('En progreso'),'var(--blue)')}${chip('Bloqueada','Bloqueada',n('Bloqueada'),'var(--red)')}${chip('Urgente','Urgente',n('Urgente'),'var(--red)',true)}${chip('__vencidas','Vencidas',base.filter(otVencida).length,null,true)}${chip('Completada','Completada',n('Completada'),'var(--green)')}${chip('Cancelada','Cancelada',otsPorRol(allOTs).filter(o=>o.estado==='Cancelada').length,'var(--txt3)')}</div>`;
+  const opc=(v,l,dc,red)=>{const c=v==='__vencidas'?ven.length:n(v);return c||f===v?chip(v,l,c,dc,red):'';};
+  if(chipsEl)chipsEl.innerHTML=chip('','Todas',base.length)+opc('Por aprobar','Por aprobar','#e08a00')+chip('Pendiente','Pendiente',n('Pendiente'),'#e08a00')+chip('En progreso','En progreso',n('En progreso'),'#2563eb')+chip('Bloqueada','Bloqueada',n('Bloqueada'),'#85857f')+opc('Urgente','Urgente','#b3261e',true)+chip('__vencidas','Vencidas',ven.length,null,true);
 }
 
 function openNuevaOT(eqIdPre=null,fechaPre=null){
