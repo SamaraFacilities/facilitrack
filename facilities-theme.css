@@ -193,11 +193,6 @@ body.sm-on #tab-reportes #rpt-kpis>div,body.sm-on #tab-compras [style*="repeat(3
 @media(max-width:700px){body.sm-on #tab-reportes #rpt-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 
 /* ── Encabezados de página y filtros iguales en todas las pestañas ── */
-body.sm-on .ht-heading,body.sm-on #tab-checklist>h2,body.sm-on #tab-checklist>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:var(--gap)}
-body.sm-on .ht-heading h2,body.sm-on #tab-checklist h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
-body.sm-on .ht-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap);margin:0 0 var(--gap)}
-body.sm-on .ht-stats>div{background:#fff;border:1px solid var(--bd);border-radius:var(--rad);padding:var(--padc);font-size:13px;color:#6b6b68}
-body.sm-on .ht-stats b{display:block;font-size:30px;color:#141414;letter-spacing:-.02em}
 body.sm-on .inv-controls,body.sm-on .card-header>div[style*="display:flex"]{gap:10px!important;align-items:center}
 body.sm-on .card-header select,body.sm-on .card-header input,body.sm-on .inv-controls select,body.sm-on .inv-controls input{min-height:40px!important;padding:0 12px!important;font-size:13px!important;border-radius:10px!important;border:1px solid #cfcfca!important;background:#fff!important}
 
@@ -311,3 +306,61 @@ body.sm-on .eq-ipad-meta>div:last-child:nth-child(odd){grid-column:1/-1}
 .hx-carga u{display:block;height:10px;border-radius:6px;background:#1a1a18}
 @media(max-width:900px){.hx-two{grid-template-columns:minmax(0,1fr)}.hx-bigs{flex-direction:column}}
 @media(max-width:640px){.hx-title{font-size:28px}.hx-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.hx-kpis[style*='--n:3']{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hx-kpis[style*='--n:3'] .hx-kpi{padding:14px 12px}.hx-kpis[style*='--n:3'] .hx-kpi span{font-size:12px}.hx-kpis[style*='--n:3'] .hx-kpi b{font-size:28px}.hx-btns .hx-b{flex:1 1 100%}.hx-b{white-space:normal}}
+
+/* ── Herramientas: mismo lenguaje que el Inicio ── */
+body.sm-on #tab-herramientas{color:#1a1a18;font-family:'Manrope',system-ui,sans-serif}
+body.sm-on #tab-herramientas .ht-shell{max-width:none;padding:0}
+body.sm-on #tab-herramientas .ht-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+body.sm-on #tab-herramientas h2{margin:0;font-size:36px;line-height:1.12;font-weight:700;letter-spacing:-.02em}
+body.sm-on #tab-herramientas .ht-sub{margin:8px 0 0;font-size:14px;color:#5f5f5a}
+body.sm-on #tab-herramientas .ht-head-actions{display:flex;gap:10px;flex-wrap:wrap}
+body.sm-on #tab-herramientas .ht-button{height:44px;padding:0 20px;border-radius:10px;border:1.5px solid #cfcfcb;background:#fff;color:#1a1a18;font:600 15px 'Manrope',sans-serif;cursor:pointer}
+body.sm-on #tab-herramientas .ht-button:hover{background:#f6f6f4}
+body.sm-on #tab-herramientas .ht-button.ht-dark,body.sm-on #tab-herramientas .ht-primary{background:#1a1a18;border-color:#1a1a18;color:#fff}
+body.sm-on #tab-herramientas .ht-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 24px}
+body.sm-on #tab-herramientas .ht-stats>div{background:#fff;border:1px solid #e4e4e1;border-radius:10px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:6px}
+body.sm-on #tab-herramientas .ht-stats span{font-size:14px;color:#5f5f5a}
+body.sm-on #tab-herramientas .ht-stats b{font-size:36px;font-weight:700;letter-spacing:-.02em;line-height:1.1;color:#1a1a18}
+body.sm-on #tab-herramientas .ht-stats .ht-red b{color:#b3261e}
+body.sm-on #tab-herramientas .ht-toolbar{display:inline-flex;gap:4px;padding:4px;background:#e6e6e3;border-radius:12px;margin:0 0 24px}
+body.sm-on #tab-herramientas .ht-toolbar .ht-button{height:40px;border:0;background:transparent;border-radius:9px;color:#5f5f5a;padding:0 18px}
+body.sm-on #tab-herramientas .ht-toolbar .ht-button[aria-pressed=true]{background:#fff;color:#1a1a18;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+body.sm-on #tab-herramientas .ht-columns{display:grid;grid-template-columns:minmax(280px,5fr) minmax(0,7fr);gap:24px;align-items:start}
+body.sm-on #tab-herramientas h3{margin:0 0 14px;font-size:20px;font-weight:700;letter-spacing:-.01em}
+body.sm-on #tab-herramientas .ht-columns>div:first-child{background:#fff;border:1px solid #e4e4e1;border-radius:16px;padding:18px 20px 8px}
+body.sm-on #tab-herramientas .ht-request{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid #e9e9e7;border-radius:0;margin:0;padding:14px 0;cursor:pointer;font-family:inherit;color:inherit}
+body.sm-on #tab-herramientas .ht-request.ht-selected{background:#f6f6f4;box-shadow:-20px 0 0 #f6f6f4,20px 0 0 #f6f6f4;border-radius:8px}
+body.sm-on #tab-herramientas .ht-columns>div:first-child h3+.ht-request{border-top:0}
+body.sm-on #tab-herramientas .ht-rtxt{display:flex;flex-direction:column;gap:3px;min-width:0}
+body.sm-on #tab-herramientas .ht-rtxt small{display:block;margin:0;font-size:13px;font-weight:600;color:#5f5f5a}
+body.sm-on #tab-herramientas .ht-rtxt strong{font-size:15px;font-weight:600}
+body.sm-on #tab-herramientas .ht-pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;border-radius:8px;padding:6px 12px;white-space:nowrap;flex-shrink:0}
+body.sm-on #tab-herramientas .ht-pill i{width:8px;height:8px;border-radius:50%}
+body.sm-on #tab-herramientas #ht-detail{background:#fff;border:1px solid #e4e4e1;border-radius:16px;padding:20px 24px;min-height:200px}
+body.sm-on #tab-herramientas #ht-detail>p:only-child{color:#5f5f5a;margin:0;font-size:14px}
+body.sm-on #tab-herramientas .ht-dhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+body.sm-on #tab-herramientas .ht-dhead small{font-size:13px;font-weight:600;color:#5f5f5a;letter-spacing:.03em}
+body.sm-on #tab-herramientas .ht-dhead h3{margin:4px 0 0;font-size:22px}
+body.sm-on #tab-herramientas .ht-dactions{margin:12px 0 4px}
+body.sm-on #tab-herramientas #ht-detail h4{margin:20px 0 6px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5f5f5a}
+body.sm-on #tab-herramientas #ht-detail p{margin:6px 0;font-size:14px;line-height:1.55}
+body.sm-on #tab-herramientas .ht-line{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #e9e9e7;font-size:15px;font-weight:600}
+body.sm-on #tab-herramientas .ht-line span:last-child{font-weight:500;color:#5f5f5a}
+body.sm-on #tab-herramientas .ht-line b{color:#1a1a18}
+body.sm-on #tab-herramientas .ht-unit{padding:12px 0;border-top:1px solid #e9e9e7;border-bottom:0}
+body.sm-on #tab-herramientas .ht-unit .ht-button{height:36px;font-size:13px;padding:0 12px}
+body.sm-on #tab-herramientas .ht-form{background:#fff;border:1px solid #e4e4e1;border-radius:16px;padding:20px}
+body.sm-on #tab-herramientas .ht-controls .ht-form{background:#f6f6f4;border-color:#e9e9e7}
+body.sm-on #tab-herramientas input,body.sm-on #tab-herramientas select,body.sm-on #tab-herramientas textarea{height:44px;border:1px solid #cfcfcb;border-radius:10px;padding:0 12px;font:500 14px 'Manrope',sans-serif;background:#fff}
+body.sm-on #tab-herramientas input[type=checkbox]{height:auto;width:18px;accent-color:#1a1a18}
+body.sm-on #tab-herramientas .ht-table-wrap{background:#fff;border:1px solid #e4e4e1;border-radius:16px;overflow:auto;padding:4px 16px}
+body.sm-on #tab-herramientas table th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5f5f5a;text-align:left;padding:12px 8px}
+body.sm-on #tab-herramientas table td{padding:12px 8px;border-top:1px solid #e9e9e7}
+body.sm-on #tab-herramientas td small{display:block;margin-top:4px;color:#5f5f5a}
+@media(max-width:900px){body.sm-on #tab-herramientas .ht-columns{grid-template-columns:minmax(0,1fr)}body.sm-on #tab-herramientas h2{font-size:28px}}
+@media(max-width:640px){body.sm-on #tab-herramientas .ht-stats{grid-template-columns:repeat(2,minmax(0,1fr))}body.sm-on #tab-herramientas .ht-toolbar{display:flex;overflow:auto}}
+body.sm-on #tab-herramientas table th{background:transparent!important}
+body.sm-on #tab-herramientas .ht-check-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #e9e9e7}
+body.sm-on #tab-herramientas .ht-check-label{display:flex;flex-direction:row;align-items:center;gap:12px;font-size:15px;font-weight:600}
+body.sm-on #tab-herramientas .ht-check-quantity{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:13px;color:#5f5f5a}
+body.sm-on #tab-herramientas input.ht-tool-qty{width:80px}
