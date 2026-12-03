@@ -91,3 +91,5 @@ html.fdy-det-open{overflow:hidden}
 .sm-item.active{--ico-bg:var(--soft)}
 #sm-side .sm-item:hover:not(.active){--ico-bg:var(--bg3)}
 .sm-item i.ti{-webkit-text-stroke:.55px var(--ico-bg);paint-order:stroke fill}
+.sm-more-toggle{color:#6b6b68}.sm-more-toggle .sm-chev{margin-left:auto;font-size:16px}
+.sm-more-group{display:flex;flex-direction:column;gap:2px;padding-left:10px;margin-left:14px;border-left:2px solid #e6e6e3}

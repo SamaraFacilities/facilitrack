@@ -17,7 +17,7 @@ const BOTTOM = {
   ehs:['inicio','ot-libre','ordenes','equipos']
 };
 const CLOSED = ['Completada','Cancelada'];
-let active = false, current = 'inicio', filter = 'abiertas';
+let active = false, current = 'inicio', filter = 'abiertas', sideMore = false;
 const role = () => window.curProf?.rol;
 
 /* ── Navegación ── */
@@ -52,7 +52,15 @@ function renderNav(){
   const main = keys.map(k=>all.find(i=>i.key===k)).filter(Boolean);
   const inMore = !keys.includes(current);
   const side = box('sm-side','nav'), top = side.scrollTop;
-  side.setAttribute('aria-label','Secciones'); side.innerHTML = all.map(i=>itemHTML(i)).join(''); side.scrollTop = top;
+  side.setAttribute('aria-label','Secciones');
+  // Menú simplificado: lo de todos los días a la vista y el resto agrupado en "Más opciones".
+  const MAIN = ['inicio','escaner','ordenes','cal-tecnico','equipos','inventario','compras','bitacoras','reportes','ot-libre'];
+  const principal = all.filter(i=>MAIN.includes(i.key)), resto = all.filter(i=>!MAIN.includes(i.key));
+  if(resto.some(i=>i.key===current)) sideMore = true;
+  side.innerHTML = principal.map(i=>itemHTML(i)).join('') + (resto.length ?
+    `<button type="button" class="sm-item sm-more-toggle" data-side-more aria-expanded="${sideMore}"><i class="ti ti-dots" aria-hidden="true"></i><span>Más opciones</span><i class="ti ti-chevron-${sideMore?'up':'down'} sm-chev" aria-hidden="true"></i></button>` +
+    (sideMore ? `<div class="sm-more-group">${resto.map(i=>itemHTML(i)).join('')}</div>` : '') : '');
+  side.scrollTop = top;
   box('sm-bottom','nav').innerHTML = main.map(i=>itemHTML(i,true)).join('') +
     `<button type="button" class="sm-item ${inMore?'active':''}" data-go="more"><i class="ti ti-menu-2" aria-hidden="true"></i><span>Más</span></button>`;
   const title = document.getElementById('sm-title');
@@ -185,6 +193,7 @@ setInterval(()=>{
 
 document.addEventListener('click', e => {
   if(e.target.id==='sm-more' || e.target.closest('[data-close]')){ closeMore(); return; }
+  if(e.target.closest('[data-side-more]')){ sideMore = !sideMore; renderNav(); return; }
   const nav = e.target.closest('[data-go]'); if(nav){ go(nav.dataset.go); return; }
   const home = e.target.closest('#sm-home button'); if(!home) return;
   const {filter:f,home:action,ot} = home.dataset;
