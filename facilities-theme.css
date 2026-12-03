@@ -84,3 +84,10 @@ html.fdy-det-open{overflow:hidden}
 .fdy-leyenda{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#6b6b68;margin-bottom:12px}
 .fdy-leyenda i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
 .ot-card .fdy-avance{margin-top:8px}
+
+/* ── Íconos del menú más delgados ──
+   El ícono es una fuente de un solo grosor: se adelgaza pintando un contorno del color del fondo. */
+.sm-item{--ico-bg:#fff}
+.sm-item.active{--ico-bg:var(--soft)}
+#sm-side .sm-item:hover:not(.active){--ico-bg:var(--bg3)}
+.sm-item i.ti{-webkit-text-stroke:.55px var(--ico-bg);paint-order:stroke fill}
