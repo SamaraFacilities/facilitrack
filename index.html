@@ -14,6 +14,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAADzElEQVR4nN2WO0jzXBjHz0lO3rRNml4kqGBFulUMWKsgCIK7IAVpQVEQHQVxqBR0cxDBG+hSQeqkm0oFRRcnJ4eqgxVvXYWipG1ikzQn+Ybgyzv0oi+fw/c9Uzg5PL/zXP7nOdDj8YCfNOJHvf8vAOjrWyGE1odpmv8ygCRJAICu64ZhQAgRQgRBYIy/QqoDgBBCCEVRBAC4XC6GYTRNKxQKmqZxHEdRFMb47wEQQoyxoijhcDgSiXR2dnq9XlmW7+/vT09P9/b2RFF0Op21GbCaDizvEMJEIhGJRKzFYrHocDisjGUymYmJievr69qMql1EEIQsy2tra5FIpFAoLCwsBINBQRDa29vHxsYeHh4CgUAqlWptbVUU5Xf9K5inkjU0NNjt9p6eHoyxqqrDw8MAAIZhOI5zOp0AAL/f//j4aJrmzs4OhJDn+Yp+PB5P5QgIglAUJRgMEgSRyWROTk54nrfZbAghiqKam5tfXl62trYAACMjI21tbTWCqFNk0zRpmoYQ6rqOEDIMwzRNVVU5jkulUpIkAQCsUlV1UrHIVgG6urouLy8xxvPz88vLywRB0DRN0zRCCEKoaVqxWAQAsCyLEKqmiapdRBBEoVBIJpOjo6MAgPPz84ODg3Q6nc1m39/fDcNgWZZhGIyxruu10lC3TZeWliYnJymKstafn5/T6fTFxcXZ2Vk2m3W73aDm5VEVYDEMwygWi93d3eFweGBgoKOjw+FwWH9zudzm5ubKyorNZvubCAAAxKfl83lFUViW9fl8giD09/cPDQ21tLQAANbX12OxmMfjqaa1WimSJKlcLlMUxXGclTFVVVVVxRg3NjZubGxEo1Fd10Oh0NPTk91uNwyjwimrnV1RlJmZmd3d3enpaVmWrQaladrtdvM8L4ri7Ozs6+srQkgQhBo6qAr4+PgIBALj4+PxeNxut2OMEUIAAMMwMMZOp1OSpHw+D/6YE98AGIZhs9kSiYSmaV6vNxaLiaJo3dLlcrlUKuVyucHBQb/fjzG+u7ujabpaI1UFsCx7dXW1urpKkmQ8Hk8mk729vU1NTTzPC4KwuLi4vb1NUdT+/v7t7S3DMBULAOq2qSzL8/Pzc3NzNE0DADRNs4KzNhwdHU1NTem6TpLkt5UMPpMrimIoFIpGo319fT6fDyH09vZ2c3NzeHh4fHz869evGvdEHYBlJEnKslwqlRwOB8MwJEmWSiVJkiCELpfLNM3ak7k+AHwqDmNsqYkgCGuo1R3I4IuvCsMwrBpafk3T/IrrbwB+27deRJb995+OPw74B/VP2OtkPOQ+AAAAAElFTkSuQmCC">
 <link rel="icon" type="image/png" sizes="16x16" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAABmElEQVR4nJVSvcrqQBTcs6tRI4nZBHs7a8FCEFKKiKBE8BF8AZ9CrET0GSy0sdhOEElloZVg4TuIMSrEZPcrFuLPvR+Xe6pl98yZnTkDlFL0P5X484oQAgAIIc455/wfAIzx+XyOogghpKqqqqry/CvA9/12u23b9vV6nc/nh8NB1/V3Hvw++3a7TSaT8XisKEqxWFyv151Ox/M8QshrJKWUUmpZViqVqlarvu8XCgX51O/3L5eLZVmGYZimKTtfDLIURZG+AcB0Om21WslkUgghhJANENuKMb7f76PRqNvtbjab7XbLGNvtdoZhYIxjwAcDAPR6PcdxTqdTo9FwXXc4HD4eD+nyhwbTNLPZbKlUchxHsiGE6vV6GIblcjmTyViW9aEBAJ7PZz6fXywWlUpF+ng8HoMgIITE/3ntgXOu6/pqtRoMBsvlkjEWhmGz2ZzNZvv9XtO0eBXwniUA8DzPtu1araYoiuu6jLF0Ov2uAb7CRwjxPC8IAoRQIpHI5XJfcfqORhRFmqZJ0UKIryD9BYB+CWlcP2aWrZL0dshNAAAAAElFTkSuQmCC">
 <meta name="theme-color" content="#111111">
+<script>try{if(localStorage.getItem('samara-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <script>
 const _origin = location.origin + location.pathname.replace(/\/[^\/]*$/, '/');
 const _manifest = {
@@ -829,6 +830,8 @@ tr:hover td { background: var(--bg3) !important; }
 <link rel="stylesheet" href="samara-ui.css">
 <link rel="stylesheet" href="facilities-theme.css">
 <link rel="stylesheet" href="reportes.css">
+<link rel="stylesheet" href="topbar.css">
+<link rel="stylesheet" href="tema-oscuro.css">
 </head>
 <body>
 
@@ -11300,5 +11303,7 @@ function btInitRealtime(){
 <script src="samara-ui.js"></script>
 <script src="facilities-vistas.js"></script>
 <script src="reportes.js"></script>
+<script src="tema.js"></script>
+<script src="busqueda.js"></script>
 </body>
 </html>

@@ -1,0 +1,30 @@
+/* Base del tema oscuro: variables, fondo de pagina y casos que no se pueden deducir de los CSS. */
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#1b1b1a!important;--bg2:#1f1f1e!important;--bg3:#262625!important;--bg4:#2e2e2c!important;
+  --line:#343432!important;--line2:#46463f!important;--border:#343432!important;--bd:#343432!important;
+  --txt:#f2f2f0!important;--txt2:#c4c4bf!important;--txt3:#9a9a94!important;
+  --accent:#f2f2f0!important;--accent-2:#c4c4bf!important;--navy:#f2f2f0!important;--navy2:#c4c4bf!important;
+  --canvas:#121211!important;--soft:#262625!important;--fsm-navy:#f2f2f0!important;--fsm-line:#343432!important;
+  --role-accent:#f2f2f0!important;--role-soft:#262625!important;
+  --green:#2f9a5a!important;--green-txt:#74d6a0!important;--green-bg:rgba(61,200,120,.15)!important;
+  --amber:#c98a1a!important;--amber-txt:#f2b755!important;--amber-bg:rgba(242,183,85,.15)!important;
+  --red:#d6453a!important;--red-txt:#ff938a!important;--red-bg:rgba(255,110,96,.16)!important;
+  --blue:#4c7fe0!important;--blue-txt:#96b8ff!important;--blue-bg:rgba(110,160,255,.16)!important;
+}
+html[data-theme="dark"] body,
+html[data-theme="dark"] #app,
+html[data-theme="dark"] #login-screen{background:#121211!important;color:#f2f2f0}
+html[data-theme="dark"] body.sm-on #tb-bar{background:rgba(18,18,17,.82)!important}
+html[data-theme="dark"] ::placeholder{color:#8a8a84!important}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{color-scheme:dark}
+html[data-theme="dark"] .tb-theme .ti-moon{display:none}
+html[data-theme="dark"] .tb-theme .ti-sun{display:inline-block}
+/* el logo es negro: en oscuro se invierte para que se lea */
+html[data-theme="dark"] .tb-brand img,html[data-theme="dark"] .login-card img{filter:invert(1) brightness(1.1)}
+/* sombras: en oscuro el borde ya separa, la sombra solo pesa */
+html[data-theme="dark"] .tb-nav,html[data-theme="dark"] .tb-search,html[data-theme="dark"] .tb-circ{box-shadow:0 0 0 1px #2a2a28!important}
+html[data-theme="dark"] .tb-new{box-shadow:none!important}
+html[data-theme="dark"] .tb-n{border-color:#121211!important}
+/* imagenes de equipos y codigos QR no se tocan */
+html[data-theme="dark"] .qr-box,html[data-theme="dark"] [id*="qr"] canvas,html[data-theme="dark"] [id*="qr"] img{background:#fff!important;border-radius:6px}

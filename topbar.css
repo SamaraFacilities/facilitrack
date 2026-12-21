@@ -1,0 +1,79 @@
+/* Barra superior de pastillas (escritorio y tableta horizontal). Debajo de 1024 px se queda la barra inferior. */
+#tb-bar{display:none}
+@media(min-width:1024px){
+  body.sm-on #app{padding-left:0}
+  body.sm-on #sm-side{display:none!important}
+  body.sm-on #tb-bar{display:flex;position:sticky;top:0;z-index:70;align-items:center;gap:16px;padding:14px 28px;background:rgba(238,238,236,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  body.sm-on .main{padding-top:10px}
+  body.sm-on #notif-panel{top:78px!important;right:28px!important;border-radius:16px!important;border:1px solid #e4e4e1!important;box-shadow:0 18px 48px rgba(0,0,0,.16)!important}
+  body.sm-on #account-menu{top:78px!important;right:28px!important;border-radius:16px!important;border:1px solid #e4e4e1!important;box-shadow:0 18px 48px rgba(0,0,0,.16)!important;overflow:hidden}
+}
+.tb-brand{display:flex;align-items:center;gap:10px;flex:none}
+.tb-brand img{height:26px;width:auto;display:block}
+.tb-brand span{font:800 10px 'Manrope',sans-serif;letter-spacing:.1em;background:#e1e1de;color:#4a4a47;padding:4px 8px;border-radius:6px}
+
+/* pastillas */
+.tb-nav{display:flex;align-items:center;gap:2px;padding:5px;background:#fff;border-radius:999px;box-shadow:0 1px 0 rgba(0,0,0,.03),0 8px 24px rgba(0,0,0,.06);margin:0 auto;position:relative;flex:none}
+.tb-pill{height:38px;padding:0 16px;border-radius:999px;border:0;background:transparent;font:600 14px 'Manrope',system-ui,sans-serif;color:#4a4a46;display:inline-flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap}
+.tb-pill i{font-size:18px}
+.tb-pill:hover:not(.active){background:#f1f1ef;color:#1a1a18}
+.tb-pill.active{background:#141414;color:#fff}
+.tb-pill .tb-chev{font-size:14px;margin-left:-2px}
+.tb-count{min-width:20px;height:20px;border-radius:10px;background:#b3261e;color:#fff;font:700 11px 'Manrope',sans-serif;display:inline-grid;place-items:center;padding:0 6px}
+.tb-more{position:relative}
+.tb-menu{position:absolute;top:calc(100% + 14px);right:0;width:360px;background:#fff;border:1px solid #e4e4e1;border-radius:18px;box-shadow:0 18px 48px rgba(0,0,0,.18);padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:4px;z-index:80}
+.tb-mi{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:0;background:transparent;font:600 14px 'Manrope',system-ui,sans-serif;color:#1a1a18;cursor:pointer;text-align:left;min-width:0}
+.tb-mi i{font-size:19px;color:#5f5f5a;flex:none}
+.tb-mi span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tb-mi:hover:not(.active){background:#f1f1ef}
+.tb-mi.active{background:#141414;color:#fff}
+.tb-mi.active i{color:#fff}
+
+/* herramientas de la derecha */
+.tb-tools{display:flex;align-items:center;gap:10px;flex:none}
+.tb-search{height:44px;min-width:230px;padding:0 14px;border-radius:999px;border:0;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.03),0 8px 24px rgba(0,0,0,.06);display:flex;align-items:center;gap:8px;color:#85857f;font:500 14px 'Manrope',system-ui,sans-serif;cursor:pointer}
+.tb-search i{font-size:18px;color:#1a1a18}
+.tb-search span{flex:1;text-align:left}
+.tb-search kbd{font:600 11px 'Manrope',sans-serif;color:#6f6f6a;background:#efefed;border-radius:6px;padding:3px 7px}
+.tb-circ,.tb-av{width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;position:relative;flex:none}
+.tb-circ{background:#fff;color:#1a1a18;font-size:19px;box-shadow:0 1px 0 rgba(0,0,0,.03),0 8px 24px rgba(0,0,0,.06)}
+.tb-circ:hover{background:#f6f6f4}
+.tb-theme .ti-sun{display:none}
+.tb-n{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:#141414;color:#fff;font:700 10px 'Manrope',sans-serif;display:grid;place-items:center;padding:0 4px;border:2px solid #eeeeec;box-sizing:content-box}
+.tb-av{background:#141414;color:#fff;font:800 13px 'Manrope',sans-serif}
+.tb-new{height:44px;padding:0 20px;border-radius:999px;border:0;background:#141414;color:#fff;font:700 14px 'Manrope',system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.tb-new i{font-size:18px}
+.tb-new:hover{background:#333330}
+#tb-bar button:focus-visible{outline:2px solid #141414;outline-offset:2px}
+
+@media(max-width:1559px){
+  .tb-brand span{display:none}
+  .tb-search{min-width:0;width:44px;padding:0;justify-content:center}
+  .tb-search span,.tb-search kbd{display:none}
+}
+@media(max-width:1319px){
+  body.sm-on #tb-bar{gap:10px;padding:12px 18px}
+  .tb-pill{padding:0 12px;font-size:13px}
+  .tb-pill>i:first-child{display:none}
+  .tb-tools{gap:8px}
+  .tb-new{padding:0 16px}
+}
+@media print{#tb-bar{display:none!important}}
+
+/* buscador (Ctrl/⌘ K) */
+.bq-back{position:fixed;inset:0;z-index:200;background:rgba(20,20,18,.42);display:flex;justify-content:center;align-items:flex-start;padding:12vh 16px 16px}
+.bq-box{width:100%;max-width:620px;background:#fff;border-radius:18px;box-shadow:0 24px 64px rgba(0,0,0,.28);overflow:hidden;font-family:'Manrope',system-ui,sans-serif;color:#1a1a18}
+.bq-in{display:flex;align-items:center;gap:10px;padding:0 18px;border-bottom:1px solid #e9e9e7}
+.bq-in i{font-size:20px;color:#5f5f5a}
+.bq-in input{flex:1;height:56px;border:0;outline:0;background:transparent;font:500 16px 'Manrope',system-ui,sans-serif;color:inherit;min-width:0}
+.bq-in kbd{font:600 11px 'Manrope',sans-serif;color:#6f6f6a;background:#efefed;border-radius:6px;padding:3px 7px}
+.bq-list{max-height:min(56vh,440px);overflow:auto;padding:8px}
+.bq-g{font:700 11px 'Manrope',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#85857f;padding:10px 10px 4px}
+.bq-r{display:flex;align-items:center;gap:12px;width:100%;padding:10px 10px;border:0;background:transparent;border-radius:12px;cursor:pointer;text-align:left;color:inherit;font-family:inherit}
+.bq-r i{font-size:20px;color:#5f5f5a;flex:none}
+.bq-r span{display:flex;flex-direction:column;min-width:0}
+.bq-r strong{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bq-r small{font-size:12px;color:#6f6f6a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.bq-r.on{background:#141414;color:#fff}
+.bq-r.on i,.bq-r.on small{color:rgba(255,255,255,.78)}
+.bq-vacio{padding:28px 12px;text-align:center;color:#6f6f6a;font-size:14px}

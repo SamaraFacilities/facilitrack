@@ -46,14 +46,42 @@ function box(id,tag){
   if(!el){ el = document.createElement(tag); el.id = id; document.body.appendChild(el); }
   return el;
 }
+/* ── Barra superior ── */
+const NUEVA = {admin:'nueva',supervisor:'nueva',supervisor_zona:'nueva',ingeniero:'solicitud',ehs:'solicitud'};
+let moreOpen = false;
+const iniciales = n => (n||'').split(' ').filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+function notifCount(){
+  const dot = document.getElementById('notif-badge');
+  if(!dot || dot.style.display==='none' || !dot.style.display && !dot.textContent) return 0;
+  try{ return Math.max(1, typeof notifList!=='undefined' ? notifList.length : 1); }catch(e){ return 1; }
+}
+function renderBar(principal,resto){
+  const app = document.getElementById('app'); if(!app) return;
+  let bar = document.getElementById('tb-bar');
+  if(!bar){
+    bar = document.createElement('nav'); bar.id = 'tb-bar'; bar.setAttribute('aria-label','Secciones');
+    const h = app.querySelector('.header'); if(h) h.after(bar); else app.prepend(bar);
+  }
+  const urgentes = (window.allOTs||[]).filter(o=>o.estado==='Urgente').length;
+  const pill = i => `<button type="button" class="tb-pill ${current===i.key?'active':''}" data-go="${esc(i.key)}" ${current===i.key?'aria-current="page"':''}><i class="ti ${esc(i.icon||'ti-circle')}" aria-hidden="true"></i><span>${esc(i.label)}</span>${i.key==='ordenes'&&urgentes?`<b class="tb-count">${urgentes}</b>`:''}</button>`;
+  const enMas = resto.some(i=>i.key===current), n = notifCount(), nom = window.curProf?.nombre||'';
+  bar.innerHTML =
+    `<div class="tb-brand"><img src="samara-logo.png" alt="Samara"><span>FACILITIES</span></div>
+     <div class="tb-nav">${principal.map(pill).join('')}${resto.length ? `<div class="tb-more"><button type="button" class="tb-pill ${enMas?'active':''}" data-tb="more" aria-expanded="${moreOpen}" aria-haspopup="true"><i class="ti ti-layout-grid" aria-hidden="true"></i><span>Más</span><i class="ti ti-chevron-down tb-chev" aria-hidden="true"></i></button>${moreOpen?`<div class="tb-menu" role="menu">${resto.map(i=>`<button type="button" role="menuitem" class="tb-mi ${current===i.key?'active':''}" data-go="${esc(i.key)}"><i class="ti ${esc(i.icon||'ti-circle')}" aria-hidden="true"></i><span>${esc(i.label)}</span></button>`).join('')}</div>`:''}</div>` : ''}</div>
+     <div class="tb-tools">
+       <button type="button" class="tb-search" data-tb="search" aria-label="Buscar"><i class="ti ti-search" aria-hidden="true"></i><span>Buscar…</span><kbd>Ctrl K</kbd></button>
+       <button type="button" class="tb-circ tb-theme" data-tb="theme" aria-label="Cambiar entre modo claro y oscuro"><i class="ti ti-moon" aria-hidden="true"></i><i class="ti ti-sun" aria-hidden="true"></i></button>
+       <button type="button" class="tb-circ" data-foot="notif" aria-label="Notificaciones"><i class="ti ti-bell" aria-hidden="true"></i>${n?`<b class="tb-n">${n>9?'9+':n}</b>`:''}</button>
+       <button type="button" class="tb-av" data-foot="account" aria-label="Cuenta de ${esc(nom)}">${esc(iniciales(nom))}</button>
+       ${NUEVA[role()]?`<button type="button" class="tb-new" data-tb="new"><i class="ti ti-plus" aria-hidden="true"></i><span>Nueva</span></button>`:''}
+     </div>`;
+}
 function renderNav(){
   const all = items();
   const keys = BOTTOM[role()]||BOTTOM.admin;
   const main = keys.map(k=>all.find(i=>i.key===k)).filter(Boolean);
   const inMore = !keys.includes(current);
-  const side = box('sm-side','nav'), top = side.scrollTop;
-  side.setAttribute('aria-label','Secciones');
-  // Menú por rol como en el diseño: pocas opciones a la vista y el resto en "Más opciones".
+  // Barra superior (escritorio y tablet horizontal): pocas opciones a la vista y el resto en "Más".
   const SIDE = {
     supervisor_zona:[['inicio'],['ordenes','Mis órdenes'],['herramientas','Herramientas']],
     tecnico:[['inicio'],['ordenes','Mis órdenes'],['herramientas'],['bitacoras']],
@@ -70,17 +98,10 @@ function renderNav(){
     });
     resto = all.filter(i=>!used.has(i.key));
   } else {
-    const MAIN = ['inicio','escaner','ordenes','cal-tecnico','equipos','inventario','compras','bitacoras','reportes','ot-libre'];
-    principal = all.filter(i=>MAIN.includes(i.key)); resto = all.filter(i=>!MAIN.includes(i.key));
+    principal = main; resto = all.filter(i=>!keys.includes(i.key));
   }
-  if(resto.some(i=>i.key===current)) sideMore = true;
-  side.innerHTML = `<div class="sm-brand"><img src="samara-logo.png" alt="Samara"><span>FACILITIES</span></div>` + principal.map(i=>itemHTML(i)).join('') + (resto.length ?
-    `<button type="button" class="sm-item sm-more-toggle" data-side-more aria-expanded="${sideMore}"><i class="ti ti-dots" aria-hidden="true"></i><span>Más opciones</span><i class="ti ti-chevron-${sideMore?'up':'down'} sm-chev" aria-hidden="true"></i></button>` +
-    (sideMore ? `<div class="sm-more-group">${resto.map(i=>itemHTML(i)).join('')}</div>` : '') : '');
-  const me = window.curProf, nom = me?.nombre||'';
-  const hayNotif = document.getElementById('notif-badge')?.style.display && document.getElementById('notif-badge').style.display!=='none';
-  side.insertAdjacentHTML('beforeend', `<div class="sm-foot"><button type="button" class="sm-user" data-foot="account" aria-label="Cuenta"><span class="sm-av">${esc(nom.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase())}</span><span>${esc(nom)}</span></button><button type="button" class="sm-bell" data-foot="notif" aria-label="Notificaciones"><i class="ti ti-bell" aria-hidden="true"></i>${hayNotif?'<b class="sm-bell-dot"></b>':''}</button></div>`);
-  side.scrollTop = top;
+  if(resto.some(i=>i.key===current)) moreOpen = false;
+  renderBar(principal,resto);
   box('sm-bottom','nav').innerHTML = main.map(i=>itemHTML(i,true)).join('') +
     `<button type="button" class="sm-item ${inMore?'active':''}" data-go="more"><i class="ti ti-menu-2" aria-hidden="true"></i><span>Más</span></button>`;
   const title = document.getElementById('sm-title');
@@ -114,6 +135,7 @@ function cerrarScanPop(){
 window.cerrarScanPop = cerrarScanPop;
 function go(key){
   if(key==='more'){ openMore(); return; }
+  moreOpen = false;
   closeMore();
   if(scanPop() && key==='escaner'){
     window.setTab('escaner');
@@ -286,7 +308,7 @@ function activate(){
 }
 function deactivate(){
   active = false; current = 'inicio';
-  ['sm-side','sm-bottom','sm-more'].forEach(id=>document.getElementById(id)?.remove());
+  ['sm-side','tb-bar','sm-bottom','sm-more'].forEach(id=>document.getElementById(id)?.remove());
   [...document.body.classList].filter(c=>c==='sm-on'||c.startsWith('role-')).forEach(c=>document.body.classList.remove(c));
 }
 const wrap = (name,after) => {
@@ -306,6 +328,8 @@ wrap('setTab', t => {
   current = t; const home=document.getElementById('sm-home'); if(home) home.style.display='none'; renderNav(); });
 wrap('loadAll', () => { if(!active) return; renderNav(); if(current==='inicio') renderHome(); });
 wrap('doLogout', deactivate);
+['addNotif','toggleNotifPanel','clearNotifs'].forEach(n => wrap(n, () => { if(active) renderNav(); }));
+window.samaraNav = { items, go, current:()=>current };
 setInterval(()=>{
   const ready = window.curProf && $('#app').style.display!=='none' && $('#main-nav .nav-btn');
   if(ready && !active) activate();
@@ -314,6 +338,15 @@ setInterval(()=>{
 document.addEventListener('click', e => {
   if(e.target.closest('[data-sp-close]') || (e.target.id==='tab-escaner' && document.body.classList.contains('sp-open'))){ cerrarScanPop(); return; }
   if(e.target.id==='sm-more' || e.target.closest('[data-close]')){ closeMore(); return; }
+  const tb = e.target.closest('[data-tb]');
+  if(tb){
+    const k = tb.dataset.tb;
+    if(k==='more'){ moreOpen = !moreOpen; renderNav(); return; }
+    if(k==='new'){ if(NUEVA[role()]==='solicitud') go('ot-libre'); else window.openNuevaOT(); return; }
+    if(k==='search'){ window.samaraBuscar?.abrir(); return; }
+    return;                                              // 'theme' lo maneja tema.js
+  }
+  if(moreOpen && !e.target.closest('.tb-more')){ moreOpen = false; renderNav(); }
   const ft = e.target.closest('[data-foot]');
   if(ft){ if(ft.dataset.foot==='account') window.toggleAccountMenu?.(); else window.toggleNotifPanel?.(); return; }
   if(e.target.closest('[data-side-more]')){ sideMore = !sideMore; renderNav(); return; }
@@ -335,7 +368,7 @@ document.addEventListener('click', e => {
     if(window.fdyDetalleOT) window.fdyDetalleOT(ot); else go(document.getElementById('nav-ordenes') ? 'ordenes' : 'cal-tecnico');
   }
 });
-document.addEventListener('keydown', e => { if(e.key==='Escape'){ closeMore(); if(!document.querySelector('.modal-backdrop.open')) cerrarScanPop(); } });
+document.addEventListener('keydown', e => { if(e.key==='Escape'){ if(moreOpen){ moreOpen=false; renderNav(); } closeMore(); if(!document.querySelector('.modal-backdrop.open')) cerrarScanPop(); } });
 let pending = 0;
 new MutationObserver(()=>{ if(!pending) pending=requestAnimationFrame(()=>{ pending=0; labelTables(); }); }).observe($('#app .main'),{childList:true,subtree:true});
 })();
