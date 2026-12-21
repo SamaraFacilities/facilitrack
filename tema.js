@@ -8,6 +8,8 @@ function aplicar(modo){
   try{ localStorage.setItem(KEY,modo); }catch(e){}
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', modo==='dark' ? '#0d0d0c' : '#111111');
   document.querySelectorAll('.tb-theme,[data-tema-toggle]').forEach(b => b.setAttribute('aria-pressed', String(modo==='dark')));
+  document.querySelectorAll('.am-tema-label').forEach(x => x.textContent = modo==='dark' ? 'Modo claro' : 'Modo oscuro');
+  document.querySelectorAll('.am-tema-ico').forEach(x => x.className = 'ti ' + (modo==='dark' ? 'ti-sun' : 'ti-moon') + ' am-tema-ico');
   window.dispatchEvent(new CustomEvent('samara-theme',{detail:modo}));
 }
 function cambiar(origen){
@@ -26,6 +28,7 @@ function cambiar(origen){
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-tb="theme"],[data-tema-toggle]'); if(!b) return;
   e.preventDefault(); cambiar(b);
+  const menu = b.closest('#account-menu'); if(menu) menu.style.display = 'none';
 });
 aplicar(leer());
 window.samaraTema = { cambiar, aplicar, actual:()=>root.getAttribute('data-theme')==='dark'?'dark':'light' };

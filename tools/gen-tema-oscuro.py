@@ -74,10 +74,14 @@ def role_of(prop):
     p = prop.lower()
     if p in ('background', 'background-color', 'background-image'): return 'bg'
     if p.startswith('border') or p.startswith('outline') or p in ('column-rule',): return 'line'
-    if p in ('color', 'fill', 'stroke', 'caret-color', '-webkit-text-fill-color', 'text-decoration-color'): return 'text'
+    if p in ('fill', 'stroke'): return 'paint'
+    if p in ('color', 'caret-color', '-webkit-text-fill-color', 'text-decoration-color'): return 'text'
     return None
 
 def convert(value, role):
+    if role == 'paint':   # trazos y rellenos SVG: lo claro es una guia (se oscurece), lo oscuro es un icono o linea de datos (se aclara)
+        m = HEX.search(value)
+        role = 'line' if m and lum(hex_rgb(m.group(0))) >= 0.78 else 'text'
     fn = {'bg': map_bg, 'line': map_line, 'text': map_text}[role]
     changed = False
     def h(m):
@@ -92,6 +96,7 @@ def convert(value, role):
         rr, gg, bb = (int(m.group(i))/255 for i in (1, 2, 3)); a = m.group(4)
         if a is None: return m.group(0)
         if rr == gg == bb == 0: return m.group(0)                        # sombras negras
+        if role == 'bg' and lum((rr, gg, bb)) < 0.25 and float(a) < 0.8: return m.group(0)   # velos oscuros sobre la pantalla
         if rr == gg == bb == 1 and role == 'text': return m.group(0)
         r = fn((rr, gg, bb))
         if not r: return m.group(0)
@@ -100,9 +105,13 @@ def convert(value, role):
     out = RGBA.sub(r_, out)
     return out, changed
 
+BLACK_VARS = ('var(--txt)', 'var(--accent)', 'var(--accent-2)', 'var(--navy)', 'var(--navy2)', 'var(--fsm-navy)', 'var(--role-accent)')
+def has_bg(decls):
+    return any(role_of(n) == 'bg' for n, v in decls)
 def has_black_fill(decls):
     for name, val in decls:
         if role_of(name) == 'bg':
+            if val.strip().lower() in BLACK_VARS: return True
             for m in HEX.finditer(val):
                 c = hex_rgb(m.group(0))
                 if is_gray(c) and lum(c) < 0.25: return True
@@ -120,10 +129,18 @@ def selectors(prelude):
     parts.append(tinycss2.serialize(cur).strip())
     return [p for p in parts if p]
 
-def rule_block(rule):
+def decl_pairs(rule):
     decls = [d for d in tinycss2.parse_declaration_list(rule.content, skip_whitespace=True, skip_comments=True) if d.type == 'declaration']
-    pairs = [(d.name, tinycss2.serialize(d.value).strip()) for d in decls]
-    black = has_black_fill(pairs)
+    return [(d.name, tinycss2.serialize(d.value).strip()) for d in decls]
+
+BLACK_SEL = set()
+def norm_sel(sel): return ' '.join(re.split(r'\s*[>+~]\s*|\s+', sel.strip()))
+def inside_black(sel):
+    t = norm_sel(sel).split(' ')
+    return any(' '.join(t[:i]) in BLACK_SEL for i in range(1, len(t)))
+
+def rule_block(pairs, inside=False):
+    black = has_black_fill(pairs) or (inside and not has_bg(pairs))
     out = []
     for name, val in pairs:
         role = role_of(name)
@@ -141,14 +158,25 @@ def rule_block(rule):
 def selector_ok(s):
     return not re.match(r'^(html|:root)\b', s) and '::view-transition' not in s
 
+def collect_black(rules):
+    for r in rules:
+        if r.type == 'qualified-rule':
+            if has_black_fill(decl_pairs(r)):
+                for sel in selectors(r.prelude): BLACK_SEL.add(norm_sel(sel))
+        elif r.type == 'at-rule' and r.lower_at_keyword in ('media', 'supports') and r.content is not None:
+            collect_black(tinycss2.parse_rule_list(r.content, skip_whitespace=True, skip_comments=True))
+
 def walk(rules, indent=''):
     res = []
     for r in rules:
         if r.type == 'qualified-rule':
-            body = rule_block(r)
-            if not body: continue
-            sels = [P + s for s in selectors(r.prelude) if selector_ok(s)]
-            if sels: res.append('%s%s{%s}' % (indent, ','.join(sels), ';'.join(body)))
+            pairs = decl_pairs(r)
+            groups = {}
+            for sel in selectors(r.prelude):
+                if not selector_ok(sel): continue
+                body = rule_block(pairs, inside_black(sel))
+                if body: groups.setdefault(';'.join(body), []).append(P + sel)
+            for body, sels in groups.items(): res.append('%s%s{%s}' % (indent, ','.join(sels), body))
         elif r.type == 'at-rule' and r.lower_at_keyword in ('media', 'supports') and r.content is not None:
             inner = walk(tinycss2.parse_rule_list(r.content, skip_whitespace=True, skip_comments=True), '')
             if inner: res.append('@%s %s{\n%s\n}' % (r.lower_at_keyword, tinycss2.serialize(r.prelude).strip(), '\n'.join(inner)))
@@ -217,9 +245,13 @@ def main():
     for i, m in enumerate(re.finditer(r'<style[^>]*>(.*?)</style>', html, re.S)):
         sheets.append(('index.html <style> #%d' % (i+1), m.group(1)))
     for name, css in sheets:
+        collect_black(tinycss2.parse_stylesheet(css, skip_whitespace=True, skip_comments=True))
+    for name, css in sheets:
         rules = walk(tinycss2.parse_stylesheet(css, skip_whitespace=True, skip_comments=True))
         out.append('/* ---- %s ---- */' % name); out += rules
     out.append('/* ---- estilos en linea ---- */'); out += inline_overrides()
+    fin = os.path.join(ROOT, 'tools', 'tema-oscuro-final.css')
+    if os.path.exists(fin): out.append(open(fin, encoding='utf-8').read())
     open(os.path.join(ROOT, 'tema-oscuro.css'), 'w', encoding='utf-8').write('\n'.join(out) + '\n')
     print('tema-oscuro.css', sum(len(x) for x in out), 'bytes')
 main()

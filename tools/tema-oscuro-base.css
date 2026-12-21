@@ -21,10 +21,14 @@ html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="da
 html[data-theme="dark"] .tb-theme .ti-moon{display:none}
 html[data-theme="dark"] .tb-theme .ti-sun{display:inline-block}
 /* el logo es negro: en oscuro se invierte para que se lea */
-html[data-theme="dark"] .tb-brand img,html[data-theme="dark"] .login-card img{filter:invert(1) brightness(1.1)}
+html[data-theme="dark"] img[src*="samara-logo"],html[data-theme="dark"] .header-left img{filter:invert(1) brightness(1.1)}
 /* sombras: en oscuro el borde ya separa, la sombra solo pesa */
 html[data-theme="dark"] .tb-nav,html[data-theme="dark"] .tb-search,html[data-theme="dark"] .tb-circ{box-shadow:0 0 0 1px #2a2a28!important}
 html[data-theme="dark"] .tb-new{box-shadow:none!important}
 html[data-theme="dark"] .tb-n{border-color:#121211!important}
 /* imagenes de equipos y codigos QR no se tocan */
 html[data-theme="dark"] .qr-box,html[data-theme="dark"] [id*="qr"] canvas,html[data-theme="dark"] [id*="qr"] img{background:#fff!important;border-radius:6px}
+/* cambio de tema: la capa nueva se abre en circulo sobre la vieja (sin el fundido que trae el navegador) */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-old(root){z-index:1}
+::view-transition-new(root){z-index:2}

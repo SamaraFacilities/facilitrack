@@ -53,5 +53,10 @@ document.addEventListener('keydown', e => {
   else if(e.key==='ArrowUp'){ e.preventDefault(); sel = Math.max(0,sel-1); pintar(); }
   else if(e.key==='Enter'){ e.preventDefault(); ir(sel); }
 });
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-bq-open]'); if(!o) return;
+  const m = o.closest('#account-menu'); if(m) m.style.display = 'none';
+  abrir();
+});
 window.samaraBuscar = { abrir, cerrar };
 })();

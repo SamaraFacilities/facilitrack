@@ -1,0 +1,5 @@
+/* Va al final: lo que debe ganar sobre las reglas generadas. */
+html[data-theme="dark"] body,
+html[data-theme="dark"] #app,
+html[data-theme="dark"] #login-screen{background:#121211!important}
+html[data-theme="dark"] body.sm-on #tb-bar{background:rgba(18,18,17,.82)!important}
