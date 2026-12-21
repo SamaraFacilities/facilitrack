@@ -828,6 +828,7 @@ tr:hover td { background: var(--bg3) !important; }
 <link rel="stylesheet" href="herramientas.css">
 <link rel="stylesheet" href="samara-ui.css">
 <link rel="stylesheet" href="facilities-theme.css">
+<link rel="stylesheet" href="reportes.css">
 </head>
 <body>
 
@@ -1289,44 +1290,7 @@ tr:hover td { background: var(--bg3) !important; }
 
     <!-- TAB: REPORTES -->
     <div id="tab-reportes" class="panel-hidden">
-
-      <!-- Filtros -->
-      <div class="card" style="margin-bottom:16px;">
-        <div class="card-header" style="margin-bottom:12px;">
-          <div class="card-title"><i class="ti ti-report-analytics"></i> Reporte de Horas por Técnico</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <select id="rpt-tecnico" style="border:1px solid #ddd;border-radius:3px;padding:6px 10px;font-size:12px;background:#fff;color:#111;outline:none;" onchange="renderReportes()">
-              <option value="">Todos los técnicos</option>
-            </select>
-            <input type="date" id="rpt-desde" style="border:1px solid #ddd;border-radius:3px;padding:6px 10px;font-size:12px;background:#fff;color:#111;outline:none;" onchange="renderReportes()">
-            <input type="date" id="rpt-hasta" style="border:1px solid #ddd;border-radius:3px;padding:6px 10px;font-size:12px;background:#fff;color:#111;outline:none;" onchange="renderReportes()">
-            <button class="btn-sm btn-primary" onclick="exportarReporte()"><i class="ti ti-download"></i> Exportar CSV</button>
-          </div>
-        </div>
-        <!-- KPIs del reporte -->
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;" id="rpt-kpis">
-          <div style="background:#f5f5f5;border:1px solid var(--line);border-radius:3px;padding:14px;">
-            <div style="font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">OTs completadas</div>
-            <div style="font-family:'Inter Tight',sans-serif;font-size:32px;font-weight:700;" id="rpt-k-ots">–</div>
-          </div>
-          <div style="background:#f5f5f5;border:1px solid var(--line);border-radius:3px;padding:14px;">
-            <div style="font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Horas totales</div>
-            <div style="font-family:'Inter Tight',sans-serif;font-size:32px;font-weight:700;" id="rpt-k-hrs">–</div>
-          </div>
-          <div style="background:#f5f5f5;border:1px solid var(--line);border-radius:3px;padding:14px;">
-            <div style="font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Promedio por OT</div>
-            <div style="font-family:'Inter Tight',sans-serif;font-size:32px;font-weight:700;" id="rpt-k-prom">–</div>
-          </div>
-          <div style="background:#f5f5f5;border:1px solid var(--line);border-radius:3px;padding:14px;">
-            <div style="font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Técnicos activos</div>
-            <div style="font-family:'Inter Tight',sans-serif;font-size:32px;font-weight:700;" id="rpt-k-tecs">–</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Reporte por técnico -->
-      <div id="rpt-body"></div>
-
+      <div id="rpx-root"></div>
     </div><!-- /tab-reportes -->
 
 
@@ -2931,7 +2895,7 @@ async function loadAll(){
     try{renderCalendar();}catch(e){console.error('renderCalendar:',e);}
     try{renderUsuarios();}catch(e){console.error('renderUsuarios:',e);}
     try{renderCLSel();}catch(e){console.error('renderCLSel:',e);}
-    try{renderReportes();}catch(e){console.error('renderReportes:',e);}
+    try{window.renderReportes&&window.renderReportes();}catch(e){console.error('renderReportes:',e);}
     try{renderCalTecnico();}catch(e){console.error('renderCalTecnico:',e);}
     try{renderInventario();}catch(e){console.error('renderInventario:',e);}
     try{renderCompras();}catch(e){console.error('renderCompras:',e);}
@@ -2980,7 +2944,7 @@ function setTab(t){
   if(t==='estatus')renderEstatusMaquinas();
   if(t==='bitacoras')renderBitacorasModulo();
   if(t==='aguas-grises'&&typeof renderAguasGrises==='function')renderAguasGrises();
-  if(t==='reportes')renderReportes();
+  if(t==='reportes'&&window.renderReportes)window.renderReportes();
   if(t==='cal-tecnico')renderCalTecnico();
   if(t==='herramientas')renderHerramientas();
   if(t==='inventario')renderInventario();
@@ -5181,205 +5145,6 @@ function startLiveClock(){
 // ════════════════════════════════════════════════════════════════
 // REPORTES DE HORAS POR TÉCNICO
 // ════════════════════════════════════════════════════════════════
-function initReporteFiltros(){
-  // Populate tecnico dropdown
-  const sel = document.getElementById('rpt-tecnico');
-  if(!sel) return;
-  const tecns = allProfs.filter(p => ['tecnico','supervisor'].includes(p.rol));
-  sel.innerHTML = '<option value="">Todos los técnicos</option>' +
-    tecns.map(p => `<option value="${p.id}">${p.nombre} (${p.username||p.rol})</option>`).join('');
-
-  // Set default date range: current month
-  const now = new Date();
-  const y = now.getFullYear(), m = String(now.getMonth()+1).padStart(2,'0');
-  const desde = document.getElementById('rpt-desde');
-  const hasta = document.getElementById('rpt-hasta');
-  if(desde && !desde.value) desde.value = `${y}-${m}-01`;
-  if(hasta && !hasta.value) hasta.value = `${y}-${m}-${String(new Date(y,now.getMonth()+1,0).getDate()).padStart(2,'0')}`;
-}
-
-function renderReportes(){
-  if(!document.getElementById('rpt-body')) return;
-  initReporteFiltros();
-
-  const filtTec = document.getElementById('rpt-tecnico')?.value || '';
-  const desde = document.getElementById('rpt-desde')?.value;
-  const hasta = document.getElementById('rpt-hasta')?.value;
-
-  // Filter completed OTs in date range
-  let ots = allOTs.filter(o => o.estado === 'Completada' && o.fecha_cierre);
-  if(filtTec) ots = ots.filter(o => o.tecnico_id === filtTec);
-  if(desde) ots = ots.filter(o => new Date(o.fecha_cierre) >= new Date(desde));
-  if(hasta) ots = ots.filter(o => new Date(o.fecha_cierre) <= new Date(hasta + 'T23:59:59'));
-
-  // KPIs
-  const totalMin = ots.reduce((s,o) => s+(o.tiempo_minutos||0), 0);
-  const totalHrs = (totalMin/60).toFixed(1);
-  const promMin = ots.length ? Math.round(totalMin/ots.length) : 0;
-  const tecsActivos = new Set(ots.map(o=>o.tecnico_id).filter(Boolean)).size;
-
-  const kOts = document.getElementById('rpt-k-ots');
-  const kHrs = document.getElementById('rpt-k-hrs');
-  const kProm = document.getElementById('rpt-k-prom');
-  const kTecs = document.getElementById('rpt-k-tecs');
-  if(kOts) kOts.textContent = ots.length;
-  if(kHrs) kHrs.textContent = totalHrs + 'h';
-  if(kProm) kProm.textContent = promMin + 'm';
-  if(kTecs) kTecs.textContent = tecsActivos;
-
-  // Group by technician
-  const byTec = {};
-  ots.forEach(o => {
-    const tid = o.tecnico_id || '__none__';
-    const tnom = o.tecnico_nombre || 'Sin asignar';
-    if(!byTec[tid]) byTec[tid] = { nombre: tnom, ots: [], totalMin: 0 };
-    byTec[tid].ots.push(o);
-    byTec[tid].totalMin += (o.tiempo_minutos||0);
-  });
-
-  // Sort by totalMin desc
-  const sorted = Object.entries(byTec).sort((a,b) => b[1].totalMin - a[1].totalMin);
-  const JORNADA_MIN = 480; // 8 horas
-
-  if(!sorted.length){
-    document.getElementById('rpt-body').innerHTML = '<div class="empty-state"><i class="ti ti-report"></i><br>Sin actividades en el período seleccionado</div>';
-    return;
-  }
-
-  document.getElementById('rpt-body').innerHTML = sorted.map(([tid, tec]) => {
-    const hTot = Math.floor(tec.totalMin/60);
-    const mTot = tec.totalMin % 60;
-    const pctJornada = Math.min(Math.round((tec.totalMin/JORNADA_MIN)*100), 100);
-    const barColor = pctJornada>=90?'var(--green)':pctJornada>=50?'var(--amber)':'var(--red)';
-    const tProfile = allProfs.find(p=>p.id===tid);
-    const turno = tProfile?.turno || '–';
-    const username = tProfile?.username || '–';
-
-    // Group OTs by day
-    const byDay = {};
-    tec.ots.forEach(o => {
-      const day = new Date(o.fecha_cierre).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-      if(!byDay[day]) byDay[day] = [];
-      byDay[day].push(o);
-    });
-
-    return `
-    <div class="card" style="margin-bottom:14px;">
-      <!-- Técnico header -->
-      <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
-        <div style="width:44px;height:44px;border-radius:50%;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:18px;font-weight:300;flex-shrink:0;">${ini(tec.nombre)}</div>
-        <div style="flex:1;">
-          <div style="font-size:15px;font-weight:500;color:var(--txt);">${tec.nombre}</div>
-          <div style="font-size:11px;color:var(--txt3);margin-top:1px;">@${username} · ${turno}</div>
-        </div>
-        <div style="text-align:right;">
-          <div style="font-family:'Playfair Display',serif;font-size:28px;font-weight:300;color:var(--txt);line-height:1;">${hTot}h ${mTot}m</div>
-          <div style="font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.4px;">${tec.ots.length} actividades</div>
-        </div>
-      </div>
-
-      <!-- Barra de jornada -->
-      <div style="margin-bottom:14px;">
-        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--txt3);margin-bottom:4px;">
-          <span>Jornada laboral (8h = 100%)</span>
-          <span style="font-weight:600;color:${barColor};">${pctJornada}%</span>
-        </div>
-        <div style="height:6px;background:#f0f0f0;border-radius:3px;overflow:hidden;">
-          <div style="width:${pctJornada}%;height:100%;background:${barColor};border-radius:3px;transition:width .4s;"></div>
-        </div>
-        ${pctJornada<60?`<div style="font-size:10px;color:var(--amber-txt);margin-top:3px;">⚠️ Menos del 60% de la jornada registrada</div>`:''}
-      </div>
-
-      <!-- Actividades por día -->
-      ${Object.entries(byDay).map(([day, dayOts]) => {
-        const dayMin = dayOts.reduce((s,o)=>s+(o.tiempo_minutos||0),0);
-        const dayH = Math.floor(dayMin/60), dayM = dayMin%60;
-        return `
-        <div style="margin-bottom:10px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:#f5f5f5;border-radius:3px;margin-bottom:4px;">
-            <span style="font-size:11px;font-weight:600;color:var(--txt2);text-transform:capitalize;">${day}</span>
-            <span style="font-size:11px;color:var(--txt3);">${dayH}h ${dayM}m del día</span>
-          </div>
-          <div style="border:1px solid var(--line);border-radius:3px;overflow:hidden;">
-            ${dayOts.map((o,i) => {
-              const oMin = o.tiempo_minutos||0;
-              const oH = Math.floor(oMin/60), oM = oMin%60;
-              const tipoBadge = badge(o.tipo);
-              const cierre = o.fecha_cierre ? new Date(o.fecha_cierre).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',hour12:false}) : '–';
-              return `<div class="sm-wrap" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:${i<dayOts.length-1?'1px solid var(--line)':'none'};background:#fff;">
-                <div style="width:32px;height:32px;border-radius:3px;background:#f5f5f5;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                  <i class="ti ti-tool" style="font-size:14px;color:var(--txt2);"></i>
-                </div>
-                <div style="flex:1;min-width:0;">
-                  <div style="font-size:12px;font-weight:500;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${o.equipo_nombre||'–'}</div>
-                  <div style="font-size:11px;color:var(--txt3);margin-top:1px;">${o.descripcion||'–'}</div>
-                </div>
-                <div class="sm-wrap-end" style="display:flex;gap:6px;align-items:center;flex-shrink:0;">
-                  ${tipoBadge}
-                  <span style="font-size:11px;color:var(--txt3);">⏱ ${oH>0?oH+'h ':''}${oM}m</span>
-                  <span style="font-size:10px;color:var(--txt3);">🕐 ${cierre}</span>
-                  <button class="btn-sm" onclick="verReporteCL(${o.id})" style="font-size:10px;padding:3px 8px;color:var(--green-txt);border-color:var(--green-bg);" title="Ver checklist">
-                    <i class="ti ti-clipboard-check"></i>
-                  </button>
-                </div>
-              </div>`;
-            }).join('')}
-          </div>
-        </div>`;
-      }).join('')}
-
-    </div>`;
-  }).join('');
-}
-
-function exportarReporte(){
-  const filtTec = document.getElementById('rpt-tecnico')?.value || '';
-  const desde = document.getElementById('rpt-desde')?.value || '';
-  const hasta = document.getElementById('rpt-hasta')?.value || '';
-
-  let ots = allOTs.filter(o => o.estado==='Completada' && o.fecha_cierre);
-  if(filtTec) ots = ots.filter(o=>o.tecnico_id===filtTec);
-  if(desde) ots = ots.filter(o=>new Date(o.fecha_cierre)>=new Date(desde));
-  if(hasta) ots = ots.filter(o=>new Date(o.fecha_cierre)<=new Date(hasta+'T23:59:59'));
-
-  const rows = [['Técnico','Usuario','Fecha Cierre','Equipo','Tipo','Descripción','Minutos','Horas']];
-  ots.forEach(o=>{
-    const p = allProfs.find(x=>x.id===o.tecnico_id);
-    const min = o.tiempo_minutos||0;
-    rows.push([
-      o.tecnico_nombre||'–', p?.username||'–',
-      o.fecha_cierre ? new Date(o.fecha_cierre).toLocaleDateString('es-MX') : '–',
-      o.equipo_nombre||'–', o.tipo||'–',
-      (o.descripcion||'').replace(/,/g,';'),
-      min, (min/60).toFixed(2)
-    ]);
-  });
-
-  // Add summary row
-  rows.push([]);
-  rows.push(['RESUMEN']);
-  const byTec = {};
-  ots.forEach(o=>{
-    const k=o.tecnico_nombre||'Sin asignar';
-    if(!byTec[k])byTec[k]={ots:0,min:0};
-    byTec[k].ots++; byTec[k].min+=(o.tiempo_minutos||0);
-  });
-  rows.push(['Técnico','OTs','Total horas','% Jornada (8h)']);
-  Object.entries(byTec).forEach(([n,d])=>{
-    rows.push([n, d.ots, (d.min/60).toFixed(1), ((d.min/480)*100).toFixed(0)+'%']);
-  });
-
-  const csv = rows.map(r=>r.join(',')).join('\n');
-  const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href=url; a.download=`reporte_horas_${desde}_${hasta}.csv`; a.click();
-  URL.revokeObjectURL(url);
-  toast('✅ CSV exportado');
-}
-
-
-
 // ══════════════════════════════════════════════════════════
 // NOTIFICACIONES IN-APP (sin OneSignal, usando Supabase RT)
 // ══════════════════════════════════════════════════════════
@@ -11534,5 +11299,6 @@ function btInitRealtime(){
 <script src="herramientas.js"></script>
 <script src="samara-ui.js"></script>
 <script src="facilities-vistas.js"></script>
+<script src="reportes.js"></script>
 </body>
 </html>
