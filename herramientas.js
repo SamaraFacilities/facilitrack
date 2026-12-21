@@ -23,9 +23,10 @@ const venc=active.filter(r=>r.status==='Entregado'&&r.due<date()).length;
 root().innerHTML=`<div class="ht-shell"><div class="ht-heading"><div><h2>Herramientas</h2><p class="ht-sub">Vales de herramienta, carritos y unidades en resguardo.</p></div><div class="ht-head-btns">${!viewer&&view!=='new'?`<button type="button" class="ht-button ht-primary" data-action="new">Solicitar herramientas</button>`:''}${btn('reload','Actualizar')}</div></div>
 <div id="ht-message" role="alert" tabindex="-1"></div>
 ${view==='requests'?`<div class="ht-stats"><div><span>Vales abiertos</span><b>${active.length}</b></div><div><span>En uso</span><b>${active.filter(r=>r.status==='Entregado').length}</b></div><div><span>Vencidos</span><b class="${venc?'red':''}">${venc}</b></div>${admin||viewer?`<div><span>Disponibles</span><b>${state.assets.filter(a=>a.status==='Disponible').length}</b></div>`:''}</div>`:''}
-<div class="ht-toolbar" role="tablist">${btn('requests','Vales')}${!viewer?btn('new','Solicitar herramientas'):''}${admin||viewer?btn('inventory','Inventario y carritos'):''}</div>
-<div id="ht-content">${view==='new'&&!viewer?requestForm():view==='inventory'&&(admin||viewer)?inventory(admin):requests(admin)}</div></div>`;
+<div class="ht-toolbar" role="tablist">${admin||viewer?btn('board','Tablero'):''}${btn('requests','Vales')}${!viewer?btn('new','Solicitar herramientas'):''}${admin||viewer?btn('inventory','Inventario y carritos'):''}</div>
+<div id="ht-content">${view==='board'&&(admin||viewer)?'<div id="ht-board"></div>':view==='new'&&!viewer?requestForm():view==='inventory'&&(admin||viewer)?inventory(admin):requests(admin)}</div></div>`;
 root().querySelectorAll('.ht-toolbar [data-action]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.action===view)));
+if(view==='board'&&(admin||viewer))window.herramientasTablero?.montar(root().querySelector('#ht-board'));
 if(selected&&view==='requests')detail(selected);
 }
 function requestForm(){return `<section class="ht-card ht-new"><h3>Nuevo vale</h3><p class="ht-sub">Marca las herramientas que necesitas e indica cuántas de cada una.</p>${form('request',`<fieldset class="ht-wide ht-checklist"><legend>Checklist de herramientas</legend><p id="ht-selection-count" aria-live="polite">Ninguna herramienta seleccionada</p><div class="ht-check-grid">${state.types.map(t=>`<div class="ht-check-row"><label class="ht-check-label"><input type="checkbox" class="ht-tool-check" value="${esc(t.id)}"><span>${esc(t.name)}</span></label><label class="ht-check-quantity">Cantidad<input class="ht-tool-qty" type="number" min="1" max="100" value="1" required disabled aria-label="Cantidad de ${esc(t.name)}"></label></div>`).join('')}</div><div class="ht-other"><label>¿No está en la lista? Agrega otra herramienta<input id="ht-other-name" type="text" maxlength="100" placeholder="Ej. Pistola de calor" autocomplete="off"></label><label class="ht-check-quantity">Cantidad<input id="ht-other-qty" type="number" min="1" max="100" value="1" aria-label="Cantidad de la otra herramienta"></label><button type="button" class="ht-button" data-action="add-other">Agregar</button></div></fieldset>${input('area','Área / zona')}${input('needed','Fecha requerida','date')}${input('due','Devolución prevista','date')}${input('purpose','Trabajo a realizar')}`)}</section>`;}
@@ -71,7 +72,7 @@ root().addEventListener('click',async e=>{
  if(a==='print'){printVale();return;}
  if(a==='add-other'){agregarOtra();return;}
  if(a==='reload'){await window.renderHerramientas();return;}
- if(['requests','new','inventory'].includes(a)){view=a;draw();return;}
+ if(['board','requests','new','inventory'].includes(a)){view=a;draw();return;}
  if(a==='select'){selected=id;draw();return;}
  if(a==='edit-status'){const asset=state.assets.find(x=>x.id===id);root().querySelector('#ht-status-form').innerHTML=form('asset_status',`<input type="hidden" name="asset_id" value="${id}"><p>${esc(asset.code)}</p><label>Estado<select name="status"><option>Disponible</option><option>Reparación</option><option>Baja</option></select></label>${input('condition','Condición / motivo')}`);return;}
  if(['cancel','ready','shortage','unassign','return-ok','return-damaged'].includes(a)){

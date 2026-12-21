@@ -263,6 +263,7 @@ function labelTables(){
   $$('#app .main table').forEach(t => {
     const heads = $$('tr:first-child > th, thead tr:last-child > th',t).map(h=>h.textContent.trim());
     if(heads.length<3) return;                          // calendarios y tablas pequeñas se quedan igual
+    if(t.closest('.tbh,.sm-keep')) return;              // el tablero de Herramientas usa su propia tabla con desplazamiento
     if($$('tr:first-child > th',t).length===7 && /^(L|Lu|Lun|D|Do|Dom)$/i.test(heads[0])) return;
     t.classList.add('sm-cards');
     $$('tr',t).forEach(tr=>[...tr.children].forEach((td,i)=>{ if(td.tagName==='TD' && td.colSpan===1 && heads[i] && !td.dataset.label) td.dataset.label = heads[i]; }));
